@@ -10,17 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check the Python syntax
-        run: python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl
-      - name: Check the PPD
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cups-ppdc || true
-          testppd=$(command -v cupstestppd || echo /usr/sbin/cupstestppd)
-          if [ -x "$testppd" ]; then
-            "$testppd" -q ppd/sharp-mx3060n.ppd
-          else
-            echo "cupstestppd is not available on this runner; PPD not checked"
-          fi
+        run: python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd
+      - name: Check the PPD against the filter
+        run: python3 tools/check-ppd
 
   package:
     runs-on: ubuntu-latest

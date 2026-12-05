@@ -29,9 +29,8 @@ dist:
 	@echo "$(NAME).tar.gz"
 
 lint:
-	@command -v cupstestppd >/dev/null 2>&1 && cupstestppd -q ppd/sharp-mx3060n.ppd \
-	    || echo "cupstestppd not installed, skipping PPD check"
-	@python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl
+	@python3 tools/check-ppd
+	@python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd
 	@echo "python syntax ok"
 	@rm -rf filter/__pycache__ tools/__pycache__
 

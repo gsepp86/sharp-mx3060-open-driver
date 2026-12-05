@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Check the PPD against the filter, without CUPS installed.
+
+Verifies the structure of ppd/sharp-mx3060n.ppd and that every option value the
+PPD offers has a mapping in filter/sharp-mx3060-filter, so a value the machine
+can be asked for can never be silently dropped by the filter.
+"""
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PPD = ROOT / "ppd" / "sharp-mx3060n.ppd"
+FILTER = ROOT / "filter" / "sharp-mx3060-filter"
+
+REQUIRED = [
+    "*PPD-Adobe",
+    "*FormatVersion",
+    "*Manufacturer",
+    "*ModelName",
+    "*NickName",
+    "*cupsFilter",
+    "*DefaultPageSize",
+    "*OpenGroup",
+    "*CloseGroup",
+]
+
+
+def fail(message):
+    print("FAIL: %s" % message)
+    return False
+
+
+def load_filter():
+    spec = importlib.util.spec_from_loader("sharp_mx3060_tables", loader=None)
+    module = importlib.util.module_from_spec(spec)
+    source = FILTER.read_text()
+    exec(compile(source, str(FILTER), "exec"), module.__dict__)
+    return module
+
+
+def ppd_options(text):
+    """OpenUI name -> list of values, in PPD order."""
+    values = {}
+    current = None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("*OpenUI"):
+            parts = line.split(None, 1)
+            name = parts[1].split()[0].lstrip("*") if len(parts) > 1 else ""
+            current = name.split("/")[0].split(":")[0]
+            values[current] = []
+        elif line.startswith("*CloseUI"):
+            current = None
+        elif current and line.startswith("*%s " % current):
+            rest = line.split(None, 1)[1]
+            name = re.split(r"[/:]", rest, 1)[0].strip()
+            values[current].append(name)
+    return values
+
+
+def main():
+    text = PPD.read_text()
+    ok = True
+
+    for key in REQUIRED:
+        if key not in text:
+            ok = fail("the PPD has no %s line" % key) and ok
+
+    opened = text.count("*OpenUI")
+    closed = text.count("*CloseUI")
+    if opened != closed:
+        ok = fail("%d *OpenUI but %d *CloseUI" % (opened, closed)) and ok
+    groups = text.count("*OpenGroup") - text.count("*CloseGroup")
+    if groups != 0:
+        ok = fail("%d *OpenGroup without a matching *CloseGroup" % groups) and ok
+
+    options = ppd_options(text)
+    if not options:
+        ok = fail("no UI option found in the PPD") and ok
+    for option in ("PageSize", "PageRegion", "MediaType", "MediaSource",
+                   "Duplex", "Resolution", "TonerSave"):
+        if option not in options:
+            ok = fail("the PPD has no %s option" % option) and ok
+
+    if set(options.get("PageSize", [])) != set(options.get("PageRegion", [])):
+        ok = fail("PageSize and PageRegion offer different media sizes") and ok
+
+    tables = load_filter()
+    pairs = [
+        ("PageSize", tables.PAPER),
+        ("MediaType", tables.MEDIA_TYPE),
+        ("MediaSource", tables.SOURCE),
+        ("Duplex", tables.DUPLEX),
+    ]
+    for option, table in pairs:
+        missing = [value for value in options.get(option, []) if value not in table]
+        if missing:
+            ok = fail("%s values with no table entry in the filter: %s"
+                      % (option, ", ".join(missing)))
+        extra = [value for value in table if value not in options.get(option, [])]
+        if extra:
+            ok = fail("%s table values missing from the PPD: %s"
+                      % (option, ", ".join(extra)))
+
+    for option in ("Resolution", "TonerSave"):
+        allowed = {"600dpi", "1200dpi"} if option == "Resolution" else {"On", "Off"}
+        unexpected = [v for v in options.get(option, []) if v not in allowed]
+        if unexpected:
+            ok = fail("%s offers values the filter does not know: %s"
+                      % (option, ", ".join(unexpected)))
+
+    for line in text.splitlines():
+        if line.startswith(("*cupsFilter:", "*cupsFilter2:")):
+            fields = line.split(":", 1)[1].split()
+            if len(fields) < 2:
+                ok = fail("malformed %s line" % line.split(":")[0]) and ok
+                continue
+            filter_path = Path(fields[1])
+            local = ROOT / "filter" / filter_path.name
+            if not local.exists():
+                ok = fail("the PPD calls %s, which is not in filter/" % filter_path) and ok
+
+    if ok:
+        print("PPD and filter tables agree.")
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
