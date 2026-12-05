@@ -27,6 +27,12 @@ On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz` (the `package` workflow also
 attaches one to every run).
 
+### Interface preview
+
+`index.html` is a mockup of the two print dialogs — the CUPS print dialog on
+Linux and Print preferences on Windows — with the same six settings wired to the
+PJL header the filter sends. Open it with **Run**; it is a page, not the driver.
+
 ## How it works
 
 The MX-3060N speaks PCL6 (PCL-XL) with PCL5 compatibility and PJL. So the driver

@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anteprima dell'interfaccia — Sharp MX-3060N open driver</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --line: #262d38;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 16px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  main { max-width: 720px; margin: 0 auto; }
+
+  h1 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .lede { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+
+  /* --- selettore di sistema --- */
+  .switch {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+
+  .switch button {
+    flex: 1;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .switch button[aria-selected="true"] {
+    background: #21262d;
+    color: var(--text);
+  }
+
+  .pane[hidden] { display: none; }
+
+  .caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .caption b { color: #c9d1d9; font-weight: 600; }
+
+  /* --- finestre finte --- */
+  .window {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    margin-bottom: 8px;
+  }
+
+  /* Linux / Adwaita scuro */
+  .linux { background: #242424; color: #ffffff; border: 1px solid #3a3a3a; }
+  .linux .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #303030;
+    border-bottom: 1px solid #3a3a3a;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .linux .titlebar .spacer { flex: 1; }
+  .linux .titlebar .btn {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #4a4a4a;
+  }
+  .linux .content { padding: 14px 16px 16px; }
+
+  .printer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #2d2d2d;
+    margin-bottom: 14px;
+  }
+  .printer .glyph {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    background: #3d6da8;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .printer .name { font-size: 14px; font-weight: 600; }
+  .printer .state { font-size: 12px; color: #9a9a9a; }
+
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid #333333;
+  }
+  .field:first-of-type { border-top: 0; }
+  .field label { font-size: 14px; }
+  .field .hint { display: block; font-size: 11.5px; color: #8e8e8e; margin-top: 2px; }
+
+  select, input[type="number"] {
+    font: inherit;
+    font-size: 13.5px;
+    color: inherit;
+    background: #3a3a3a;
+    border: 1px solid #4a4a4a;
+    border-radius: 7px;
+    padding: 6px 8px;
+    min-width: 148px;
+    max-width: 52%;
+  }
+  input[type="number"] { min-width: 68px; max-width: 80px; }
+
+  .linux .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .linux .actions button {
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 7px;
+    border: 1px solid #4a4a4a;
+    background: #353535;
+    color: #ffffff;
+  }
+  .linux .actions .primary { background: #3584e4; border-color: #3584e4; }
+
+  /* Windows 11 chiaro */
+  .windows { background: #f3f3f3; color: #1b1b1b; border: 1px solid #d6d6d6; }
+  .windows .titlebar {
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: #fbfbfb;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1b1b1b;
+  }
+  .windows .titlebar .spacer { flex: 1; }
+  .windows .titlebar .close { color: #6b6b6b; font-size: 14px; }
+
+  .tabs {
+    display: flex;
+    gap: 18px;
+    padding: 0 14px;
+    background: #fbfbfb;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .tabs button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: #444444;
+    padding: 9px 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tabs button[aria-selected="true"] {
+    color: #0067c0;
+    border-bottom-color: #0067c0;
+    font-weight: 600;
+  }
+
+  .windows .content { padding: 14px; }
+  .windows .group {
+    background: #ffffff;
+    border: 1px solid #e3e3e3;
+    border-radius: 8px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+  }
+  .windows .group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #5c5c5c;
+    padding: 10px 0 2px;
+  }
+  .windows .field { border-top-color: #ededed; color: #1b1b1b; }
+  .windows .field label { font-size: 13.5px; }
+  .windows .field .hint { color: #6f6f6f; }
+  .windows select, .windows input[type="number"] {
+    background: #fbfbfb;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    color: #1b1b1b;
+  }
+
+  .radios { padding: 4px 0 8px; }
+  .radios label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 0;
+    font-size: 13.5px;
+  }
+  .radios input { accent-color: #0067c0; width: 15px; height: 15px; }
+
+  .toggle { display: flex; align-items: center; gap: 10px; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle .track {
+    width: 40px; height: 22px;
+    border-radius: 11px;
+    background: #c9c9c9;
+    position: relative;
+    transition: background 0.15s ease;
+  }
+  .toggle .track::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.15s ease;
+  }
+  .toggle input:checked + .track { background: #0067c0; }
+  .toggle input:checked + .track::after { transform: translateX(18px); }
+
+  .windows .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .windows .actions button {
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 18px;
+    border-radius: 5px;
+    border: 1px solid #d0d0d0;
+    background: #fbfbfb;
+    color: #1b1b1b;
+  }
+  .windows .actions .primary { background: #0067c0; border-color: #0067c0; color: #ffffff; }
+
+  /* --- riquadro tecnico --- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 20px;
+  }
+  .card h2 {
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  pre {
+    margin: 0;
+    padding: 12px;
+    background: #0b0f14;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+  pre .cmd { color: #7ee787; }
+  pre .val { color: #79c0ff; }
+  pre .dim { color: #6e7681; }
+
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+  .note code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #21262d;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Anteprima dell'interfaccia</h1>
+  <p class="lede">
+    Le stesse impostazioni nelle due finestre di stampa — quella di CUPS su Linux e
+    quella delle preferenze di Windows — e il comando PJL che il driver invia alla
+    Sharp MX-3060N per ciascuna scelta. I controlli sono attivi: prova a cambiarli.
+  </p>
+
+  <div class="switch" role="tablist" aria-label="Sistema">
+    <button role="tab" data-pane="linux" aria-selected="true">Linux · CUPS</button>
+    <button role="tab" data-pane="windows" aria-selected="false">Windows</button>
+  </div>
+
+  <!-- ---------------- Linux ---------------- -->
+  <section class="pane" id="pane-linux">
+    <p class="caption"><b>Finestra di stampa</b><span>GTK 4 · dialogo CUPS</span></p>
+
+    <div class="window linux" role="group" aria-label="Finestra di stampa Linux">
+      <div class="titlebar">
+        <span>Stampa</span>
+        <span class="spacer"></span>
+        <span class="btn" aria-hidden="true"></span>
+        <span class="btn" aria-hidden="true"></span>
+        <span class="btn" aria-hidden="true"></span>
+      </div>
+
+      <div class="content">
+        <div class="printer">
+          <span class="glyph" aria-hidden="true">MX</span>
+          <span>
+            <span class="name">Sharp-MX-3060N</span>
+            <span class="state">In linea · 192.168.1.50:9100 · socket://</span>
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="lx-size">Formato carta</label>
+          <select id="lx-size" data-key="pageSize">
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="A3">A3 (297 × 420 mm)</option>
+            <option value="A5">A5 (148 × 210 mm)</option>
+            <option value="B5">B5 (176 × 250 mm)</option>
+            <option value="SRA3">SRA3 (320 × 450 mm)</option>
+            <option value="Letter">Letter (8,5 × 11 in)</option>
+            <option value="Legal">Legal (8,5 × 14 in)</option>
+            <option value="Executive">Executive (7,25 × 10,5 in)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-type">Tipo di carta</label>
+          <select id="lx-type" data-key="mediaType">
+            <option value="Plain">Normale</option>
+            <option value="Recycled">Riciclata</option>
+            <option value="Letterhead">Carta intestata</option>
+            <option value="Preprinted">Prestampata</option>
+            <option value="Prepunched">Perforata</option>
+            <option value="Bond">Bond</option>
+            <option value="Cardstock">Cartoncino</option>
+            <option value="Labels">Etichette</option>
+            <option value="Transparency">Lucidi</option>
+            <option value="Envelope">Busta</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-source">Cassetto</label>
+          <select id="lx-source" data-key="source">
+            <option value="Auto">Selezione automatica</option>
+            <option value="Tray1">Cassetto 1</option>
+            <option value="Tray2">Cassetto 2</option>
+            <option value="Tray3">Cassetto 3</option>
+            <option value="Tray4">Cassetto 4</option>
+            <option value="Bypass">Multiuso (bypass)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-duplex">Fronte/retro</label>
+          <select id="lx-duplex" data-key="duplex">
+            <option value="None">Solo fronte</option>
+            <option value="DuplexNoTumble">Rilegatura lato lungo</option>
+            <option value="DuplexTumble">Rilegatura lato corto</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-res">Risoluzione</label>
+          <select id="lx-res" data-key="resolution">
+            <option value="600dpi">600 dpi</option>
+            <option value="1200dpi">1200 dpi</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-copies">Copie</label>
+          <input id="lx-copies" type="number" min="1" max="99" data-key="copies" value="1">
+        </div>
+
+        <div class="field">
+          <label for="lx-toner">Risparmio toner<span class="hint">Meno toner, nero meno pieno</span></label>
+          <input id="lx-toner" type="checkbox" data-key="tonerSave">
+        </div>
+
+        <div class="actions">
+          <button type="button">Annulla</button>
+          <button type="button" class="primary">Stampa</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      Su Linux queste opzioni sono quelle del PPD in <code>ppd/sharp-mx3060n.ppd</code>:
+      compaiono in ogni programma, dal dialogo di stampa a <code>lpadmin</code>.
+    </p>
+  </section>
+
+  <!-- ---------------- Windows ---------------- -->
+  <section class="pane" id="pane-windows" hidden>
+    <p class="caption"><b>Preferenze stampa</b><span>driver PCL6 di Microsoft</span></p>
+
+    <div class="window windows" role="group" aria-label="Preferenze stampa Windows">
+      <div class="titlebar">
+        <span>Sharp MX-3060N — Preferenze stampa</span>
+        <span class="spacer"></span>
+        <span class="close" aria-hidden="true">×</span>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Schede">
+        <button role="tab" data-tab="layout" aria-selected="true">Layout</button>
+        <button role="tab" data-tab="paper" aria-selected="false">Carta/Qualità</button>
+      </div>
+
+      <div class="content">
+        <div data-tab-body="layout">
+          <div class="group">
+            <div class="group-title">Formato e orientamento</div>
+            <div class="field">
+              <label for="wn-size">Formato carta</label>
+              <select id="wn-size" data-key="pageSize">
+                <option value="A4">A4</option>
+                <option value="A3">A3</option>
+                <option value="A5">A5</option>
+                <option value="B5">B5</option>
+                <option value="SRA3">SRA3</option>
+                <option value="Letter">Letter</option>
+                <option value="Legal">Legal</option>
+                <option value="Executive">Executive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wn-copies">Copie</label>
+              <input id="wn-copies" type="number" min="1" max="99" data-key="copies" value="1">
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Stampa fronte/retro</div>
+            <div class="radios">
+              <label><input type="radio" name="wn-duplex" value="None" data-key="duplex"> Solo fronte</label>
+              <label><input type="radio" name="wn-duplex" value="DuplexNoTumble" data-key="duplex"> Fronte/retro, rilegatura lato lungo</label>
+              <label><input type="radio" name="wn-duplex" value="DuplexTumble" data-key="duplex"> Fronte/retro, rilegatura lato corto</label>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-body="paper" hidden>
+          <div class="group">
+            <div class="group-title">Alimentazione</div>
+            <div class="field">
+              <label for="wn-source">Origine carta</label>
+              <select id="wn-source" data-key="source">
+                <option value="Auto">Selezione automatica</option>
+                <option value="Tray1">Cassetto 1</option>
+                <option value="Tray2">Cassetto 2</option>
+                <option value="Tray3">Cassetto 3</option>
+                <option value="Tray4">Cassetto 4</option>
+                <option value="Bypass">Vassoio multiuso</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wn-type">Tipo di carta</label>
+              <select id="wn-type" data-key="mediaType">
+                <option value="Plain">Normale</option>
+                <option value="Recycled">Riciclata</option>
+                <option value="Letterhead">Carta intestata</option>
+                <option value="Preprinted">Prestampata</option>
+                <option value="Prepunched">Perforata</option>
+                <option value="Bond">Bond</option>
+                <option value="Cardstock">Cartoncino</option>
+                <option value="Labels">Etichette</option>
+                <option value="Transparency">Lucidi</option>
+                <option value="Envelope">Busta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Qualità</div>
+            <div class="radios">
+              <label><input type="radio" name="wn-res" value="600dpi" data-key="resolution"> 600 dpi</label>
+              <label><input type="radio" name="wn-res" value="1200dpi" data-key="resolution"> 1200 dpi</label>
+            </div>
+            <div class="field">
+              <label for="wn-toner">Modalità risparmio toner</label>
+              <span class="toggle">
+                <input id="wn-toner" type="checkbox" data-key="tonerSave">
+                <span class="track" aria-hidden="true"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button">Annulla</button>
+          <button type="button" class="primary">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      Su Windows non c'è un PPD: le stesse voci sono quelle del driver PCL6 incluso
+      in Windows, e la coda viene creata da <code>windows/Install-SharpMX3060.ps1</code>.
+    </p>
+  </section>
+
+  <!-- ---------------- cosa arriva alla stampante ---------------- -->
+  <section class="card">
+    <h2>Quello che arriva alla stampante</h2>
+    <pre id="pjl"></pre>
+    <p class="note">
+      Le due finestre scrivono lo stesso stato: le scelte fatte di qua compaiono di là.
+      Questa è l'intestazione che il filtro CUPS costruisce dalle opzioni scelte.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Stato e toner, senza Sharp software</h2>
+    <pre><span class="cmd">$ python3 tools/sharpctl supplies --host 192.168.1.50</span>
+<span class="val">Black toner</span>                      78% (11700/15000)
+<span class="val">Waste toner box</span>                  41%
+<span class="dim"># esempio di output: i valori arrivano dal Printer MIB (SNMP)</span></pre>
+    <p class="note">
+      Comandi: <code>sharpctl status</code>, <code>supplies</code>,
+      <code>default DUPLEX=ON</code>, <code>testpage</code>.
+    </p>
+  </section>
+
+  <footer>
+    Finestre ricostruite a scopo di anteprima, non screenshot: servono a mostrare
+    quali impostazioni il driver espone e come vengono tradotte in PJL.
+  </footer>
+</main>
+
+<script>
+  const PAPER = {
+    A4: ["A4", 595, 842],
+    A3: ["A3", 842, 1191],
+    A5: ["A5", 420, 595],
+    B5: ["B5", 499, 709],
+    SRA3: ["SRA3", 907, 1276],
+    Letter: ["LETTER", 612, 792],
+    Legal: ["LEGAL", 612, 1008],
+    Executive: ["EXECUTIVE", 522, 756]
+  };
+
+  const MEDIA = {
+    Plain: "PLAIN", Recycled: "RECYCLED", Letterhead: "LETTERHEAD",
+    Preprinted: "PREPRINTED", Prepunched: "PREPUNCHED", Bond: "BOND",
+    Cardstock: "CARDSTOCK", Labels: "LABELS", Transparency: "TRANSPARENCY",
+    Envelope: "ENVELOPE"
+  };
+
+  const SOURCE = {
+    Auto: null, Tray1: "TRAY1", Tray2: "TRAY2", Tray3: "TRAY3",
+    Tray4: "TRAY4", Bypass: "TRAY5"
+  };
+
+  const DUPLEX = {
+    None: null, DuplexNoTumble: "LONGEDGE", DuplexTumble: "SHORTEDGE"
+  };
+
+  const state = {
+    pageSize: "A4",
+    mediaType: "Plain",
+    source: "Tray1",
+    duplex: "DuplexNoTumble",
+    resolution: "600dpi",
+    tonerSave: false,
+    copies: 1
+  };
+
+  const pjlBox = document.getElementById("pjl");
+
+  function escape(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  }
+
+  function render() {
+    const paper = PAPER[state.pageSize] || PAPER.A4;
+    const lines = [
+      '<span class="dim">\\x1b%-12345X</span>',
+      '@PJL JOB NAME="documento.pdf"',
+      '@PJL SET PAPER=' + paper[0],
+      "@PJL SET MEDIATYPE=" + (MEDIA[state.mediaType] || "PLAIN"),
+      "@PJL SET RESOLUTION=" + (state.resolution === "1200dpi" ? "1200" : "600")
+    ];
+
+    const source = SOURCE[state.source];
+    if (source) lines.push("@PJL SET MEDIASOURCE=" + source);
+
+    const binding = DUPLEX[state.duplex];
+    if (binding) {
+      lines.push("@PJL SET DUPLEX=ON");
+      lines.push("@PJL SET BINDING=" + binding);
+    } else {
+      lines.push("@PJL SET DUPLEX=OFF");
+    }
+
+    if (state.tonerSave) lines.push("@PJL SET ECONOMODE=ON");
+    if (state.copies > 1) lines.push("@PJL SET COPIES=" + state.copies);
+    lines.push("@PJL ENTER LANGUAGE=PCLXL");
+
+    const dpi = state.resolution === "1200dpi" ? "1200" : "600";
+    const gs = '<span class="cmd">gs -sDEVICE=pxlmono -r' + dpi +
+      " -dDEVICEWIDTHPOINTS=" + paper[1] +
+      " -dDEVICEHEIGHTPOINTS=" + paper[2] + " \\</span>\n" +
+      '<span class="cmd">   -dFIXEDMEDIA -dPDFFitPage -sOutputFile=out.pcl documento.pdf</span>';
+
+    pjlBox.innerHTML = gs + "\n\n" + lines.map(escape).join("\n");
+  }
+
+  function sync() {
+    document.querySelectorAll("[data-key]").forEach(function (element) {
+      const value = state[element.dataset.key];
+      if (element.type === "checkbox") {
+        element.checked = Boolean(value);
+      } else if (element.type === "radio") {
+        element.checked = element.value === value;
+      } else if (element.type === "number") {
+        element.value = value;
+      } else {
+        element.value = value;
+      }
+    });
+    render();
+  }
+
+  document.querySelectorAll("[data-key]").forEach(function (element) {
+    element.addEventListener("change", function () {
+      const key = element.dataset.key;
+      if (element.type === "checkbox") {
+        state[key] = element.checked;
+      } else if (element.type === "number") {
+        const number = parseInt(element.value, 10);
+        state[key] = isNaN(number) ? 1 : Math.min(99, Math.max(1, number));
+      } else {
+        state[key] = element.value;
+      }
+      sync();
+    });
+  });
+
+  document.querySelectorAll(".switch [data-pane]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      document.querySelectorAll(".switch [data-pane]").forEach(function (other) {
+        other.setAttribute("aria-selected", String(other === button));
+      });
+      document.querySelectorAll(".pane").forEach(function (pane) {
+        pane.hidden = pane.id !== "pane-" + button.dataset.pane;
+      });
+    });
+  });
+
+  document.querySelectorAll(".tabs [data-tab]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const name = button.dataset.tab;
+      document.querySelectorAll(".tabs [data-tab]").forEach(function (other) {
+        other.setAttribute("aria-selected", String(other === button));
+      });
+      document.querySelectorAll("[data-tab-body]").forEach(function (body) {
+        body.hidden = body.dataset.tabBody !== name;
+      });
+    });
+  });
+
+  sync();
+</script>
+</body>
+</html>
