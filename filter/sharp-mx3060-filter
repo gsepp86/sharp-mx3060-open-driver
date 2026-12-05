@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""CUPS filter for the Sharp MX-3060N (PCL6).
+"""CUPS filter for the Sharp MX-3060N (PCL6, colour).
 
-Two jobs:
-  1. turn the incoming document into PCL (via Ghostscript's pxlmono for
-     PDF/PostScript, straight passthrough for PCL/raw jobs);
-  2. wrap it in a PJL job header carrying the options chosen in the PPD
-     (paper, tray, duplex, resolution, toner save, copies).
+Three jobs:
+  1. optionally tile a PDF for poster printing (pdfposter);
+  2. turn the document into PCL: Ghostscript's pxlcolor/pxlmono for
+     PDF/PostScript, straight passthrough for PCL/raw jobs;
+  3. wrap it in a PJL job header carrying the options chosen in the PPD
+     (paper, tray, duplex, resolution, colour, toner, finishing, copies).
 
-The PJL tables below are the whole point of this driver: change a value there
-and it is what the machine receives.  Nothing here is Sharp code or firmware.
+The tables below are the whole point of this driver: change a value there and
+it is what the machine receives.  Nothing here is Sharp code or firmware.
 """
 
 import os
@@ -19,6 +20,7 @@ import tempfile
 
 UEL = b"\x1b%-12345X"
 GS = os.environ.get("SHARP_GS", "gs")
+PDFPOSTER = os.environ.get("SHARP_PDFPOSTER", "pdfposter")
 
 # PPD option value -> (PJL media size name, page size in PostScript points)
 PAPER = {
@@ -62,6 +64,56 @@ DUPLEX = {
     "DuplexTumble": "SHORTEDGE",
 }
 
+# PPD value -> Ghostscript device.  Colour data is what makes a print colour,
+# not a PJL line, so this setting needs no guessing about the machine.
+DEVICE = {
+    "Color": "pxlcolor",
+    "Grayscale": "pxlmono",
+}
+
+# PPD value -> offset added after contrast; 1 = lightest, 5 = darkest
+BRIGHTNESS = {
+    "1": -0.20,
+    "2": -0.10,
+    "3": 0.0,
+    "4": 0.10,
+    "5": 0.20,
+}
+
+# PPD value -> multiplier around mid grey; 3 = unchanged
+CONTRAST = {
+    "1": 0.60,
+    "2": 0.80,
+    "3": 1.0,
+    "4": 1.20,
+    "5": 1.40,
+}
+
+# PPD value -> PJL density percentage for the four toner colours
+DENSITY = {
+    "1": "80",
+    "2": "90",
+    "3": "100",
+    "4": "110",
+    "5": "120",
+}
+
+# PPD option -> PJL variable for the toner density
+DENSITY_KEYS = {
+    "DensityBlack": "DENSITYBLACK",
+    "DensityCyan": "DENSITYCYAN",
+    "DensityMagenta": "DENSITYMAGENTA",
+    "DensityYellow": "DENSITYYELLOW",
+}
+
+# PPD value -> poster tiles (None: off)
+POSTER = {
+    "Off": None,
+    "2x2": "2x2",
+    "3x3": "3x3",
+    "4x4": "4x4",
+}
+
 
 def parse_options(argv):
     opts = {}
@@ -79,8 +131,37 @@ def clean_name(title, limit=80):
     return text[:limit] or "job"
 
 
+def copies_of(value):
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        count = 1
+    return max(1, min(99, count))
+
+
+def group_copies(opts):
+    """True: the printer groups copies; False: the filter repeats the document."""
+    return opts.get("GroupCopies", "Yes") != "No"
+
+
+def transfer_code(opts):
+    """PostScript transfer function for brightness, contrast and invert.
+
+    Ghostscript applies it while rendering, so these three settings are real:
+    no printer command is needed and no vendor extension is involved.
+    """
+    contrast = CONTRAST.get(opts.get("Contrast", "3"), 1.0)
+    brightness = BRIGHTNESS.get(opts.get("Brightness", "3"), 0.0)
+    code = ("{ 0.5 sub %.3f mul 0.5 add %.3f add"
+            " dup 0 lt { pop 0 } if dup 1 gt { pop 1 } if"
+            % (contrast, brightness))
+    if opts.get("Invert") == "True":
+        code += " 1 exch sub"
+    return code + " }"
+
+
 def build_pjl(opts, title, copies, enter_language):
-    """Return the PJL job header as bytes."""
+    """Return the PJL job header as bytes; copies goes to the machine."""
     page = opts.get("PageSize") or opts.get("PageRegion") or "A4"
     paper = PAPER.get(page, PAPER["A4"])[0]
     media = MEDIA_TYPE.get(opts.get("MediaType", "Plain"), "PLAIN")
@@ -103,12 +184,14 @@ def build_pjl(opts, title, copies, enter_language):
         lines.append("@PJL SET DUPLEX=OFF")
     if opts.get("TonerSave") == "On":
         lines.append("@PJL SET ECONOMODE=ON")
-    try:
-        count = int(copies)
-    except (TypeError, ValueError):
-        count = 1
-    if count > 1:
-        lines.append("@PJL SET COPIES=%d" % count)
+    for option, variable in DENSITY_KEYS.items():
+        value = DENSITY.get(opts.get(option, "3"))
+        if value:
+            lines.append("@PJL SET %s=%s" % (variable, value))
+    if opts.get("Staple") == "True":
+        lines.append("@PJL SET STAPLE=ON")
+    if copies > 1:
+        lines.append("@PJL SET COPIES=%d" % copies)
     if enter_language:
         lines.append("@PJL ENTER LANGUAGE=%s" % enter_language)
     return UEL + ("\r\n".join(lines) + "\r\n").encode("ascii", "replace")
@@ -148,31 +231,40 @@ def copy_stream(source, destination):
     shutil.copyfileobj(source, destination)
 
 
-def emit_passthrough(stream, head, opts, title, copies):
-    skip = body_start(head)
-    body = head[skip:]
-    language = "PCLXL" if body[:1] == b")" else None
-    out = sys.stdout.buffer
-    out.write(build_pjl(opts, title, copies, language))
-    out.write(body)
-    out.flush()
-    copy_stream(stream, out)
+def tile_pdf(source, output, tiles):
+    """Split a PDF onto several sheets with pdfposter; failure is not fatal."""
+    try:
+        subprocess.run([PDFPOSTER, "-p", tiles, source, output],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                       check=True)
+    except FileNotFoundError:
+        sys.stderr.write("WARNING: poster needs pdfposter; it is not installed, "
+                         "so one page per sheet is printed\n")
+        return False
+    except subprocess.CalledProcessError as error:
+        sys.stderr.write("WARNING: pdfposter failed: %s\n"
+                         % error.stderr.decode("utf-8", "replace").strip())
+        return False
+    return True
 
 
 def render_with_gs(source_path, output_path, opts):
-    """Run Ghostscript pxlmono; raise RuntimeError with its stderr on failure."""
+    """Run Ghostscript; raise RuntimeError with its stderr on failure."""
     page = opts.get("PageSize") or "A4"
     width, height = PAPER.get(page, PAPER["A4"])[1]
     dpi = "1200" if opts.get("Resolution") == "1200dpi" else "600"
+    device = DEVICE.get(opts.get("ColorMode", "Color"), "pxlcolor")
+    transfer = transfer_code(opts) + " settransfer"
 
     cmd = [
         GS, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER",
-        "-sDEVICE=pxlmono",
+        "-sDEVICE=%s" % device,
         "-r%s" % dpi,
         "-dFIXEDMEDIA", "-dPDFFitPage",
         "-dDEVICEWIDTHPOINTS=%d" % width,
         "-dDEVICEHEIGHTPOINTS=%d" % height,
         "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
+        "-c", transfer,
         "-sOutputFile=%s" % output_path,
         source_path,
     ]
@@ -184,6 +276,30 @@ def render_with_gs(source_path, output_path, opts):
         )
 
 
+def emit_passthrough(stream, head, opts, title, copies):
+    skip = body_start(head)
+    body = head[skip:]
+    language = "PCLXL" if body[:1] == b")" else None
+    grouped = group_copies(opts)
+    printer_copies = copies if grouped else 1
+    out = sys.stdout.buffer
+    out.write(build_pjl(opts, title, printer_copies, language))
+
+    if grouped:
+        out.write(body)
+        out.flush()
+        copy_stream(stream, out)
+        return
+
+    with tempfile.TemporaryFile() as buffer:
+        buffer.write(body)
+        copy_stream(stream, buffer)
+        for _ in range(copies):
+            buffer.seek(0)
+            copy_stream(buffer, out)
+    out.flush()
+
+
 def emit_rendered(stream, head, opts, title, copies):
     with tempfile.TemporaryDirectory(prefix="sharp-mx3060-") as tmp_dir:
         source = os.path.join(tmp_dir, "source")
@@ -192,18 +308,37 @@ def emit_rendered(stream, head, opts, title, copies):
             handle.write(head)
             copy_stream(stream, handle)
 
+        tiles = POSTER.get(opts.get("Poster", "Off"))
+        body = head[body_start(head):]
+        if tiles and body.startswith(b"%PDF"):
+            tiled = os.path.join(tmp_dir, "tiled.pdf")
+            if tile_pdf(source, tiled, tiles):
+                source = tiled
+        elif tiles:
+            sys.stderr.write("WARNING: poster needs a PDF; printing as it is\n")
+
         render_with_gs(source, output, opts)
 
         # Ghostscript writes its own UEL and @PJL header: ours must come first,
-        # so drop that preamble and keep the page data.
+        # so that preamble is dropped and the page data kept.
+        out = sys.stdout.buffer
         with open(output, "rb") as handle:
             result_head = handle.read(4096)
             start = body_start(result_head)
-            out = sys.stdout.buffer
-            out.write(build_pjl(opts, title, copies, "PCLXL"))
-            out.write(result_head[start:])
-            out.flush()
-            copy_stream(handle, out)
+            grouped = group_copies(opts)
+            printer_copies = copies if grouped else 1
+            out.write(build_pjl(opts, title, printer_copies, "PCLXL"))
+
+            if grouped:
+                out.write(result_head[start:])
+                copy_stream(handle, out)
+            else:
+                for _ in range(copies):
+                    handle.seek(0)
+                    handle.read(4096)
+                    out.write(result_head[start:])
+                    copy_stream(handle, out)
+        out.flush()
 
 
 def main(argv):
@@ -213,7 +348,7 @@ def main(argv):
         return 1
 
     title = argv[3]
-    copies = argv[4]
+    copies = copies_of(argv[4])
     opts = parse_options(argv)
     stream = open_input(argv)
     head = stream.read(4096)
@@ -224,7 +359,7 @@ def main(argv):
             emit_rendered(stream, head, opts, title, copies)
         except OSError as error:
             sys.stderr.write("ERROR: cannot run Ghostscript (%s); install "
-                             "ghostscript with the pxlmono device\n" % error)
+                             "ghostscript with the pxlcolor device\n" % error)
             return 1
         except RuntimeError as error:
             sys.stderr.write("ERROR: %s\n" % error)

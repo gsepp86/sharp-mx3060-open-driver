@@ -342,8 +342,8 @@
   <h1>Anteprima dell'interfaccia</h1>
   <p class="lede">
     Le stesse impostazioni nelle due finestre di stampa — quella di CUPS su Linux e
-    quella delle preferenze di Windows — e il comando PJL che il driver invia alla
-    Sharp MX-3060N per ciascuna scelta. I controlli sono attivi: prova a cambiarli.
+    quella delle preferenze di Windows — con il comando PJL o Ghostscript che il
+    driver usa per ciascuna scelta. I controlli sono attivi: prova a cambiarli.
   </p>
 
   <div class="switch" role="tablist" aria-label="Sistema">
@@ -442,6 +442,81 @@
           <input id="lx-toner" type="checkbox" data-key="tonerSave">
         </div>
 
+        <div class="field">
+          <label for="lx-color">Modalità colore</label>
+          <select id="lx-color" data-key="colorMode">
+            <option value="Color">Colore</option>
+            <option value="Grayscale">Scala di grigi</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-bright">Chiaro scuro<span class="hint">1 più chiaro, 5 più scuro</span></label>
+          <select id="lx-bright" data-key="brightness">
+            <option value="1">1 · più chiaro</option>
+            <option value="2">2</option>
+            <option value="3">3 · invariato</option>
+            <option value="4">4</option>
+            <option value="5">5 · più scuro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-contrast">Contrasto</label>
+          <select id="lx-contrast" data-key="contrast">
+            <option value="1">1 · più tenue</option>
+            <option value="2">2</option>
+            <option value="3">3 · invariato</option>
+            <option value="4">4</option>
+            <option value="5">5 · più marcato</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-invert">Inverti colori</label>
+          <input id="lx-invert" type="checkbox" data-key="invert">
+        </div>
+
+        <div class="field">
+          <label for="lx-black">Densità nero</label>
+          <select id="lx-black" data-key="densityBlack"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+        </div>
+        <div class="field">
+          <label for="lx-cyan">Densità ciano</label>
+          <select id="lx-cyan" data-key="densityCyan"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+        </div>
+        <div class="field">
+          <label for="lx-magenta">Densità magenta</label>
+          <select id="lx-magenta" data-key="densityMagenta"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+        </div>
+        <div class="field">
+          <label for="lx-yellow">Densità giallo</label>
+          <select id="lx-yellow" data-key="densityYellow"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+        </div>
+
+        <div class="field">
+          <label for="lx-staple">Fascicola</label>
+          <input id="lx-staple" type="checkbox" data-key="staple">
+        </div>
+
+        <div class="field">
+          <label for="lx-group">Raggruppa copie</label>
+          <select id="lx-group" data-key="groupCopies">
+            <option value="Yes">Sì · a gruppi</option>
+            <option value="No">No · a fascicoli</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-poster">Poster</label>
+          <select id="lx-poster" data-key="poster">
+            <option value="Off">No</option>
+            <option value="2x2">2 × 2 fogli</option>
+            <option value="3x3">3 × 3 fogli</option>
+            <option value="4x4">4 × 4 fogli</option>
+          </select>
+        </div>
+
         <div class="actions">
           <button type="button">Annulla</button>
           <button type="button" class="primary">Stampa</button>
@@ -469,6 +544,7 @@
       <div class="tabs" role="tablist" aria-label="Schede">
         <button role="tab" data-tab="layout" aria-selected="true">Layout</button>
         <button role="tab" data-tab="paper" aria-selected="false">Carta/Qualità</button>
+        <button role="tab" data-tab="colour" aria-selected="false">Colore</button>
       </div>
 
       <div class="content">
@@ -500,6 +576,33 @@
               <label><input type="radio" name="wn-duplex" value="None" data-key="duplex"> Solo fronte</label>
               <label><input type="radio" name="wn-duplex" value="DuplexNoTumble" data-key="duplex"> Fronte/retro, rilegatura lato lungo</label>
               <label><input type="radio" name="wn-duplex" value="DuplexTumble" data-key="duplex"> Fronte/retro, rilegatura lato corto</label>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Finitura</div>
+            <div class="field">
+              <label for="wn-staple">Fascicola</label>
+              <span class="toggle">
+                <input id="wn-staple" type="checkbox" data-key="staple">
+                <span class="track" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="field">
+              <label for="wn-group">Raggruppa copie</label>
+              <select id="wn-group" data-key="groupCopies">
+                <option value="Yes">Sì · a gruppi</option>
+                <option value="No">No · a fascicoli</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wn-poster">Poster</label>
+              <select id="wn-poster" data-key="poster">
+                <option value="Off">No</option>
+                <option value="2x2">2 × 2 fogli</option>
+                <option value="3x3">3 × 3 fogli</option>
+                <option value="4x4">4 × 4 fogli</option>
+              </select>
             </div>
           </div>
         </div>
@@ -547,6 +650,67 @@
                 <input id="wn-toner" type="checkbox" data-key="tonerSave">
                 <span class="track" aria-hidden="true"></span>
               </span>
+            </div>
+          </div>
+        </div>
+
+        <div data-tab-body="colour" hidden>
+          <div class="group">
+            <div class="group-title">Modalità colore</div>
+            <div class="radios">
+              <label><input type="radio" name="wn-color" value="Color" data-key="colorMode"> Colore</label>
+              <label><input type="radio" name="wn-color" value="Grayscale" data-key="colorMode"> Scala di grigi</label>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Chiaro scuro</div>
+            <div class="field">
+              <label for="wn-bright">Luminosità</label>
+              <select id="wn-bright" data-key="brightness">
+                <option value="1">1 · più chiaro</option>
+                <option value="2">2</option>
+                <option value="3">3 · invariato</option>
+                <option value="4">4</option>
+                <option value="5">5 · più scuro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wn-contrast">Contrasto</label>
+              <select id="wn-contrast" data-key="contrast">
+                <option value="1">1 · più tenue</option>
+                <option value="2">2</option>
+                <option value="3">3 · invariato</option>
+                <option value="4">4</option>
+                <option value="5">5 · più marcato</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wn-invert">Inverti colori</label>
+              <span class="toggle">
+                <input id="wn-invert" type="checkbox" data-key="invert">
+                <span class="track" aria-hidden="true"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Densità toner</div>
+            <div class="field">
+              <label for="wn-black">Nero</label>
+              <select id="wn-black" data-key="densityBlack"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+            </div>
+            <div class="field">
+              <label for="wn-cyan">Ciano</label>
+              <select id="wn-cyan" data-key="densityCyan"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+            </div>
+            <div class="field">
+              <label for="wn-magenta">Magenta</label>
+              <select id="wn-magenta" data-key="densityMagenta"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+            </div>
+            <div class="field">
+              <label for="wn-yellow">Giallo</label>
+              <select id="wn-yellow" data-key="densityYellow"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
             </div>
           </div>
         </div>
@@ -620,6 +784,18 @@
     None: null, DuplexNoTumble: "LONGEDGE", DuplexTumble: "SHORTEDGE"
   };
 
+  const DEVICE = { Color: "pxlcolor", Grayscale: "pxlmono" };
+
+  const BRIGHTNESS = { 1: -0.20, 2: -0.10, 3: 0, 4: 0.10, 5: 0.20 };
+  const CONTRAST = { 1: 0.60, 2: 0.80, 3: 1.0, 4: 1.20, 5: 1.40 };
+  const DENSITY = { 1: "80", 2: "90", 3: "100", 4: "110", 5: "120" };
+  const DENSITY_KEYS = [
+    ["densityBlack", "DENSITYBLACK"],
+    ["densityCyan", "DENSITYCYAN"],
+    ["densityMagenta", "DENSITYMAGENTA"],
+    ["densityYellow", "DENSITYYELLOW"]
+  ];
+
   const state = {
     pageSize: "A4",
     mediaType: "Plain",
@@ -627,6 +803,17 @@
     duplex: "DuplexNoTumble",
     resolution: "600dpi",
     tonerSave: false,
+    colorMode: "Color",
+    brightness: "3",
+    contrast: "3",
+    invert: false,
+    densityBlack: "3",
+    densityCyan: "3",
+    densityMagenta: "3",
+    densityYellow: "3",
+    staple: false,
+    groupCopies: "Yes",
+    poster: "Off",
     copies: 1
   };
 
@@ -636,8 +823,17 @@
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   }
 
+  function transferCode() {
+    let code = "{ 0.5 sub " + CONTRAST[state.contrast].toFixed(2) +
+      " mul 0.5 add " + BRIGHTNESS[state.brightness].toFixed(2) +
+      " add dup 0 lt { pop 0 } if dup 1 gt { pop 1 } if";
+    if (state.invert) code += " 1 exch sub";
+    return code + " }";
+  }
+
   function render() {
     const paper = PAPER[state.pageSize] || PAPER.A4;
+    const grouped = state.groupCopies !== "No";
     const lines = [
       '<span class="dim">\\x1b%-12345X</span>',
       '@PJL JOB NAME="documento.pdf"',
@@ -658,14 +854,33 @@
     }
 
     if (state.tonerSave) lines.push("@PJL SET ECONOMODE=ON");
-    if (state.copies > 1) lines.push("@PJL SET COPIES=" + state.copies);
+    DENSITY_KEYS.forEach(function (pair) {
+      lines.push("@PJL SET " + pair[1] + "=" + DENSITY[state[pair[0]]]);
+    });
+    if (state.staple) lines.push("@PJL SET STAPLE=ON");
+    if (grouped && state.copies > 1) {
+      lines.push("@PJL SET COPIES=" + state.copies);
+    }
     lines.push("@PJL ENTER LANGUAGE=PCLXL");
 
+    if (!grouped && state.copies > 1) {
+      lines.push("");
+      lines.push('<span class="dim"># a fascicoli: il filtro stampa il documento ' +
+        state.copies + " volte</span>");
+    }
+
     const dpi = state.resolution === "1200dpi" ? "1200" : "600";
-    const gs = '<span class="cmd">gs -sDEVICE=pxlmono -r' + dpi +
+    const device = DEVICE[state.colorMode] || "pxlcolor";
+    let gs = '<span class="cmd">gs -sDEVICE=' + device + " -r" + dpi +
       " -dDEVICEWIDTHPOINTS=" + paper[1] +
       " -dDEVICEHEIGHTPOINTS=" + paper[2] + " \\</span>\n" +
-      '<span class="cmd">   -dFIXEDMEDIA -dPDFFitPage -sOutputFile=out.pcl documento.pdf</span>';
+      '<span class="cmd">   -dFIXEDMEDIA -dPDFFitPage \\</span>\n' +
+      "<span class=\"cmd\">   -c '" + escape(transferCode()) + "' settransfer \\</span>\n" +
+      '<span class="cmd">   -sOutputFile=out.pcl documento.pdf</span>';
+    if (state.poster !== "Off") {
+      gs = '<span class="cmd">pdfposter -p ' + state.poster +
+        " documento.pdf poster.pdf</span>\n" + gs.replace("documento.pdf", "poster.pdf");
+    }
 
     pjlBox.innerHTML = gs + "\n\n" + lines.map(escape).join("\n");
   }

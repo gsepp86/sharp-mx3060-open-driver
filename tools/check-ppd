@@ -94,6 +94,14 @@ def main():
         ("MediaType", tables.MEDIA_TYPE),
         ("MediaSource", tables.SOURCE),
         ("Duplex", tables.DUPLEX),
+        ("ColorMode", tables.DEVICE),
+        ("Brightness", tables.BRIGHTNESS),
+        ("Contrast", tables.CONTRAST),
+        ("DensityBlack", tables.DENSITY),
+        ("DensityCyan", tables.DENSITY),
+        ("DensityMagenta", tables.DENSITY),
+        ("DensityYellow", tables.DENSITY),
+        ("Poster", tables.POSTER),
     ]
     for option, table in pairs:
         missing = [value for value in options.get(option, []) if value not in table]
@@ -111,6 +119,18 @@ def main():
         if unexpected:
             ok = fail("%s offers values the filter does not know: %s"
                       % (option, ", ".join(unexpected)))
+
+    booleans = ("Invert", "Staple")
+    for option in booleans:
+        unexpected = [v for v in options.get(option, []) if v not in {"True", "False"}]
+        if unexpected:
+            ok = fail("%s offers values the filter does not know: %s"
+                      % (option, ", ".join(unexpected)))
+    if "GroupCopies" in options:
+        unexpected = [v for v in options["GroupCopies"] if v not in {"Yes", "No"}]
+        if unexpected:
+            ok = fail("GroupCopies offers values the filter does not know: %s"
+                      % ", ".join(unexpected))
 
     for line in text.splitlines():
         if line.startswith(("*cupsFilter:", "*cupsFilter2:")):

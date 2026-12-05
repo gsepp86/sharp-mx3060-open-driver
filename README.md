@@ -8,6 +8,9 @@ for status, toner and machine defaults — without Sharp's driver package.
 |---|---|---|
 | Printing | PPD + filter in this repo | inbox Microsoft PCL6 class driver + install script |
 | Paper, tray, duplex, resolution, toner save | PPD options → PJL | printer preferences of the class driver |
+| Colour, light/dark, contrast, invert | PPD options → Ghostscript | printer preferences of the class driver |
+| Toner densities, staple, group copies | PPD options → PJL | printer preferences of the class driver |
+| Poster printing | PPD option → `pdfposter` | poster in the class driver |
 | Toner and printer status | `sharpctl` (PJL + SNMP) | `sharpctl` |
 | Scanning, fax, address book | not supported | not supported |
 
@@ -35,18 +38,28 @@ PJL header the filter sends. Open it with **Run**; it is a page, not the driver.
 
 ## How it works
 
-The MX-3060N speaks PCL6 (PCL-XL) with PCL5 compatibility and PJL. So the driver
-is two parts:
+The MX-3060N is a colour machine and speaks PCL6 (PCL-XL) with PCL5
+compatibility and PJL. So the driver is three parts:
 
-1. **Rendering** — Ghostscript's `pxlmono` device turns PDF or PostScript into
-   PCL-XL. It is open source, already packaged everywhere, and fast.
-2. **Job options** — the filter wraps the result in a PJL header built from the
-   PPD options (paper, media type, tray, duplex and binding, resolution, toner
-   save, copies). This is the part that Sharp's own CUPS package cannot express.
+1. **Rendering** — Ghostscript's `pxlcolor` (colour) or `pxlmono` (grayscale)
+   turns PDF or PostScript into PCL-XL. It is open source, already packaged
+   everywhere, and fast.
+2. **Colour adjustment** — brightness, contrast and inversion are a PostScript
+   transfer function passed to Ghostscript with `-c … settransfer`, applied to each
+   page as it is rendered. Nothing here guesses a printer command.
+3. **Job options and finishing** — the filter wraps the result in a PJL header
+   built from the PPD options (paper, media type, tray, duplex and binding,
+   resolution, toner save, densities, staple, copies). Poster printing is done
+   before rendering, by `pdfposter`. These are the parts Sharp's own CUPS package
+   does not express.
 
-The PPD is ours: every option in it maps to a PJL line in
-`filter/sharp-mx3060-filter`, in the tables at the top of the file. When the
-machine ignores a setting, edit the table — no rebuild needed.
+The PPD is ours: every option in it maps either to a Ghostscript argument or to a
+PJL line in `filter/sharp-mx3060-filter`, in the tables at the top of the file.
+When the machine ignores a setting, edit the table — no rebuild needed.
+
+Requirements: CUPS 2.2 or newer, Ghostscript with the `pxlcolor` and `pxlmono`
+devices (`ghostscript` on Debian/Ubuntu and Fedora), and `pdfposter` only if you
+use poster printing.
 
 ## Linux: install
 
@@ -132,15 +145,25 @@ instead of being silently ignored.
 | `Duplex` | None, DuplexNoTumble, DuplexTumble | `@PJL SET DUPLEX=ON\|OFF` + `@PJL SET BINDING=LONGEDGE\|SHORTEDGE` |
 | `Resolution` | 600dpi, 1200dpi | `@PJL SET RESOLUTION=` and `-r` for Ghostscript |
 | `TonerSave` | Off, On | `@PJL SET ECONOMODE=ON` |
+| `ColorMode` | Color, Grayscale | Ghostscript `pxlcolor` / `pxlmono` |
+| `Brightness` | 1–5 | `settransfer`, 1 lightest, 5 darkest |
+| `Contrast` | 1–5 | `settransfer`, 1 softest, 5 hardest |
+| `Invert` | True, False | `settransfer` with `1 exch sub` |
+| `DensityBlack` … `DensityYellow` | 1–5 | `@PJL SET DENSITY…=`, 80–120 % |
+| `Staple` | True, False | `@PJL SET STAPLE=ON` |
+| `GroupCopies` | Yes, No | `@PJL SET COPIES=` (grouped) or the filter repeats the document (collated) |
+| `Poster` | Off, 2x2, 3x3, 4x4 | `pdfposter -p …` before Ghostscript |
 | copies | job attribute | `@PJL SET COPIES=` |
 
 PJL settings the firmware does not know are ignored by the printer by design,
-which is why the tables are the place to adjust them.
+which is why the tables are the place to adjust them. Colour mode and the three
+colour adjustments need none: they are applied before the page reaches the printer.
 
 ## Known limits
 
-- Finisher options (staple, booklet, punch, output bin) are not in the PPD: their
-  PJL names differ between finisher configurations and cannot be guessed.
+- Finishing is offered as plain stapling (`Staple`), grouped or collated copies
+  (`GroupCopies`) and poster sheets (`Poster`). Staple positions, booklet and
+  punch are not offered: their PJL names differ between finisher configurations.
 - Front/back covers, page inserts and job retention/box printing are not
   supported.
 - Scanning, fax, address book, department counters and the login part of Sharp's

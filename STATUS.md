@@ -12,8 +12,12 @@ print, not as a job for the office.
 - `tools/sharpctl supplies` — standard Printer MIB over SNMP.
 - `tools/sharpctl testpage` — a PCL5 text page; PCL5 text is unchanged since
   the LaserJet II.
-- The PPD and the CUPS queue: PPD syntax is checked by `cupstestppd`, and the
-  filter is plain Python 3 with the standard library only.
+- Colour mode, brightness, contrast and invert — Ghostscript's `pxlcolor` /
+  `pxlmono` devices and a `settransfer` function; no printer command is involved.
+- Poster sheets — `pdfposter` tiles the PDF before rendering.
+- The PPD and the CUPS queue: the PPD is checked by `tools/check-ppd` in CI
+  against the filter tables, and the filter is plain Python 3 with the standard
+  library only.
 
 ## What needs a first test on the machine
 
@@ -22,8 +26,11 @@ print, not as a job for the office.
 | `@PJL SET MEDIASOURCE=` | the tray name is not part of the PJL standard; Sharp may use another name or reject it |
 | `@PJL SET ECONOMODE=` | toner save is a printer-specific PJL variable; the machine may ignore it |
 | `@PJL SET DUPLEX=` + `BINDING=` | standard PJL, but the binding names accepted vary between firmwares |
-| Ghostscript `pxlmono` output | PCL-XL is what the machine speaks, but 1200 dpi and A3/SRA3 rendering must be checked |
-| Removing Ghostscript's own PJL header | the filter strips the UEL/`@PJL` preamble of the rendered file so its own header wins; check that duplex and paper still apply |
+| `@PJL SET DENSITY…=` | per-toner density is a Sharp variable, not part of the PJL standard; names and range are unconfirmed |
+| `@PJL SET STAPLE=ON` | finishing names differ between finisher configurations; only plain stapling is offered |
+| `@PJL SET COPIES=` and collated copies | the printer groups copies; a collated set is repeated by the filter, which must line up with CUPS' own copy handling |
+| Ghostscript `pxlcolor` output | PCL-XL is what the machine speaks, but colour at 1200 dpi and A3/SRA3 rendering must be checked |
+| Removing Ghostscript's own PJL header | the filter strips the UEL/`@PJL` preamble of the rendered file so its own header wins; check that duplex, paper and colour still apply |
 | `Set-PrintConfiguration` on Windows | the class driver may not expose duplex and paper to PowerShell |
 
 ## How to collect what is missing
@@ -35,10 +42,11 @@ Print the test page, then probe every setting that did not take effect:
 python3 tools/sharpctl pjl 'INFO VARIABLES' --host 192.168.1.50
 python3 tools/sharpctl pjl 'SET MEDIASOURCE=TRAY2' --host 192.168.1.50
 python3 tools/sharpctl default DUPLEX=ON --host 192.168.1.50
+python3 tools/sharpctl pjl 'SET DENSITYBLACK=110' --host 192.168.1.50
 ```
 
 Paste the answers into an issue: an accepted command echoes back, a rejected one
 answers with an error. With that list the tables at the top of
-`filter/sharp-mx3060-filter` (`PAPER`, `MEDIA_TYPE`, `SOURCE`, `DUPLEX`) can be
-corrected for the whole family, which is the part of this project no other driver
-has bothered to write down.
+`filter/sharp-mx3060-filter` (`PAPER`, `MEDIA_TYPE`, `SOURCE`, `DUPLEX`,
+`DEVICE`, `DENSITY`, `POSTER`) can be corrected for the whole family, which is
+the part of this project no other driver has bothered to write down.

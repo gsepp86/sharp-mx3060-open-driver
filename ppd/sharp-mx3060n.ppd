@@ -1,19 +1,19 @@
 *PPD-Adobe: "4.3"
 
 *FormatVersion: "4.3"
-*FileVersion: "1.0"
+*FileVersion: "1.1"
 *LanguageEncoding: ISOLatin1
 *LanguageVersion: English
 *PCFileName: "SHMX3060.PPD"
 *Manufacturer: "Sharp"
-*ModelName: "Sharp MX-3060N open PCL6 driver v1.0"
+*ModelName: "Sharp MX-3060N open PCL6 driver v1.1"
 *Product: "(Sharp MX-3060N)"
 *ShortNickName: "Sharp MX-3060N open"
-*NickName: "Sharp MX-3060N open PCL6 driver v1.0"
+*NickName: "Sharp MX-3060N open PCL6 driver v1.1"
 *PSVersion: "(3.0)"
 *LanguageLevel: "3"
-*ColorDevice: False
-*DefaultColorSpace: Gray
+*ColorDevice: True
+*DefaultColorSpace: RGB
 *FileSystem: False
 *Throughput: "30"
 *LandscapeOrientation: Minus90
@@ -108,6 +108,111 @@
 *CloseUI: *TonerSave
 
 *CloseGroup: General
+
+*OpenGroup: Colour/Colour
+
+*OpenUI *ColorMode/Colour Mode: PickOne
+*OrderDependency: 15 AnySetup *ColorMode
+*DefaultColorMode: Color
+*ColorMode Color/Colour: ""
+*ColorMode Grayscale/Grayscale: ""
+*CloseUI: *ColorMode
+
+*OpenUI *Brightness/Brightness (light to dark): PickOne
+*OrderDependency: 16 AnySetup *Brightness
+*DefaultBrightness: 3
+*Brightness 1/1 (lightest): ""
+*Brightness 2/2: ""
+*Brightness 3/3 (unchanged): ""
+*Brightness 4/4: ""
+*Brightness 5/5 (darkest): ""
+*CloseUI: *Brightness
+
+*OpenUI *Contrast/Contrast: PickOne
+*OrderDependency: 17 AnySetup *Contrast
+*DefaultContrast: 3
+*Contrast 1/1 (softest): ""
+*Contrast 2/2: ""
+*Contrast 3/3 (unchanged): ""
+*Contrast 4/4: ""
+*Contrast 5/5 (hardest): ""
+*CloseUI: *Contrast
+
+*OpenUI *Invert/Invert Colours: Boolean
+*OrderDependency: 18 AnySetup *Invert
+*DefaultInvert: False
+*Invert True/On: ""
+*Invert False/Off: ""
+*CloseUI: *Invert
+
+*OpenUI *DensityBlack/Black toner density: PickOne
+*OrderDependency: 19 AnySetup *DensityBlack
+*DefaultDensityBlack: 3
+*DensityBlack 1/1 (lightest): ""
+*DensityBlack 2/2: ""
+*DensityBlack 3/3 (unchanged): ""
+*DensityBlack 4/4: ""
+*DensityBlack 5/5 (darkest): ""
+*CloseUI: *DensityBlack
+
+*OpenUI *DensityCyan/Cyan toner density: PickOne
+*OrderDependency: 20 AnySetup *DensityCyan
+*DefaultDensityCyan: 3
+*DensityCyan 1/1 (lightest): ""
+*DensityCyan 2/2: ""
+*DensityCyan 3/3 (unchanged): ""
+*DensityCyan 4/4: ""
+*DensityCyan 5/5 (darkest): ""
+*CloseUI: *DensityCyan
+
+*OpenUI *DensityMagenta/Magenta toner density: PickOne
+*OrderDependency: 21 AnySetup *DensityMagenta
+*DefaultDensityMagenta: 3
+*DensityMagenta 1/1 (lightest): ""
+*DensityMagenta 2/2: ""
+*DensityMagenta 3/3 (unchanged): ""
+*DensityMagenta 4/4: ""
+*DensityMagenta 5/5 (darkest): ""
+*CloseUI: *DensityMagenta
+
+*OpenUI *DensityYellow/Yellow toner density: PickOne
+*OrderDependency: 22 AnySetup *DensityYellow
+*DefaultDensityYellow: 3
+*DensityYellow 1/1 (lightest): ""
+*DensityYellow 2/2: ""
+*DensityYellow 3/3 (unchanged): ""
+*DensityYellow 4/4: ""
+*DensityYellow 5/5 (darkest): ""
+*CloseUI: *DensityYellow
+
+*CloseGroup: Colour
+
+*OpenGroup: Finishing/Finishing
+
+*OpenUI *Staple/Staple: Boolean
+*OrderDependency: 45 AnySetup *Staple
+*DefaultStaple: False
+*Staple True/On: ""
+*Staple False/Off: ""
+*CloseUI: *Staple
+
+*OpenUI *GroupCopies/Group Copies: PickOne
+*OrderDependency: 6 AnySetup *GroupCopies
+*DefaultGroupCopies: Yes
+*GroupCopies Yes/Grouped (page by page): ""
+*GroupCopies No/Collated (set by set): ""
+*CloseUI: *GroupCopies
+
+*OpenUI *Poster/Poster: PickOne
+*OrderDependency: 55 AnySetup *Poster
+*DefaultPoster: Off
+*Poster Off/Off: ""
+*Poster 2x2/2 x 2 sheets: ""
+*Poster 3x3/3 x 3 sheets: ""
+*Poster 4x4/4 x 4 sheets: ""
+*CloseUI: *Poster
+
+*CloseGroup: Finishing
 
 *DefaultFont: Courier
 *DefaultImageableArea: A4
