@@ -71,9 +71,10 @@
 
   .caption {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px 8px;
     margin: 0 0 8px;
     font-size: 12px;
     letter-spacing: 0.04em;
@@ -313,7 +314,8 @@
     font-size: 12px;
     line-height: 1.55;
     color: #c9d1d9;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   pre .cmd { color: #7ee787; }
   pre .val { color: #79c0ff; }
@@ -406,12 +408,12 @@
         <div class="field">
           <label for="lx-source">Cassetto</label>
           <select id="lx-source" data-key="source">
-            <option value="Auto">Selezione automatica</option>
+            <option value="Auto">Automatica</option>
             <option value="Tray1">Cassetto 1</option>
             <option value="Tray2">Cassetto 2</option>
             <option value="Tray3">Cassetto 3</option>
             <option value="Tray4">Cassetto 4</option>
-            <option value="Bypass">Multiuso (bypass)</option>
+            <option value="Bypass">Multiuso</option>
           </select>
         </div>
 
@@ -419,8 +421,8 @@
           <label for="lx-duplex">Fronte/retro</label>
           <select id="lx-duplex" data-key="duplex">
             <option value="None">Solo fronte</option>
-            <option value="DuplexNoTumble">Rilegatura lato lungo</option>
-            <option value="DuplexTumble">Rilegatura lato corto</option>
+            <option value="DuplexNoTumble">Lato lungo</option>
+            <option value="DuplexTumble">Lato corto</option>
           </select>
         </div>
 
@@ -823,6 +825,10 @@
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   }
 
+  function line_html(line) {
+    return line.charAt(0) === "<" ? line : escape(line);
+  }
+
   function transferCode() {
     let code = "{ 0.5 sub " + CONTRAST[state.contrast].toFixed(2) +
       " mul 0.5 add " + BRIGHTNESS[state.brightness].toFixed(2) +
@@ -882,7 +888,7 @@
         " documento.pdf poster.pdf</span>\n" + gs.replace("documento.pdf", "poster.pdf");
     }
 
-    pjlBox.innerHTML = gs + "\n\n" + lines.map(escape).join("\n");
+    pjlBox.innerHTML = gs + "\n\n" + lines.map(line_html).join("\n");
   }
 
   function sync() {
