@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Python syntax
+        run: python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl
+      - name: Check the PPD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cups-ppdc
+          cupstestppd -q ppd/sharp-mx3060n.ppd
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the tarball
+        run: make dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sharp-mx3060-open-driver
+          path: "*.tar.gz"

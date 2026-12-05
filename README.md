@@ -15,6 +15,18 @@ The printing path is complete. Scanning, fax, Sharpdesk and the counter/login
 part of Sharp's utilities are **not** covered: no open-source project implements
 them for this family, and they would need per-model reverse engineering.
 
+## Download
+
+Both versions are in this repository:
+
+- **Linux**: `filter/`, `ppd/`, `scripts/` — install with
+  `sh scripts/install-linux.sh --host <printer>`.
+- **Windows**: `windows/Install-SharpMX3060.ps1` — run it as Administrator.
+
+On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
+`sharp-mx3060-open-driver-<version>.tar.gz` (the `package` workflow also
+attaches one to every run).
+
 ## How it works
 
 The MX-3060N speaks PCL6 (PCL-XL) with PCL5 compatibility and PJL. So the driver
@@ -36,7 +48,7 @@ Requirements: CUPS 2.2 or newer, Ghostscript with the `pxlmono` device
 (`ghostscript` on Debian/Ubuntu and Fedora).
 
 ```sh
-git clone https://github.com/<you>/sharp-mx3060-open-driver
+git clone https://github.com/gsepp86/sharp-mx3060-open-driver
 cd sharp-mx3060-open-driver
 sh scripts/install-linux.sh --host 192.168.1.50
 ```
