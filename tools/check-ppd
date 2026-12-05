@@ -56,7 +56,7 @@ def ppd_options(text):
             current = None
         elif current and line.startswith("*%s " % current):
             rest = line.split(None, 1)[1]
-            name = re.split(r"[/:]", rest, 1)[0].strip()
+            name = re.split(r"[/:]", rest, maxsplit=1)[0].strip()
             values[current].append(name)
     return values
 
