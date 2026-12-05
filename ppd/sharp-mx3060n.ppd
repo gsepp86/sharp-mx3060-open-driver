@@ -1,0 +1,138 @@
+*PPD-Adobe: "4.3"
+
+*FormatVersion: "4.3"
+*FileVersion: "1.0"
+*LanguageEncoding: ISOLatin1
+*LanguageVersion: English
+*PCFileName: "SHMX3060.PPD"
+*Manufacturer: "Sharp"
+*ModelName: "Sharp MX-3060N open PCL6 driver v1.0"
+*Product: "(Sharp MX-3060N)"
+*ShortNickName: "Sharp MX-3060N open"
+*NickName: "Sharp MX-3060N open PCL6 driver v1.0"
+*PSVersion: "(3.0)"
+*LanguageLevel: "3"
+*ColorDevice: False
+*DefaultColorSpace: Gray
+*FileSystem: False
+*Throughput: "30"
+*LandscapeOrientation: Minus90
+*TTRasterizer: Type42
+*1284DeviceID: "MFG:Sharp;MDL:MX-3060N;CMD:PCLXL,PCLS,PJL;CLASS:Printer;"
+*cupsModelNumber: 1
+*cupsManualCopies: True
+*cupsLanguages: "en"
+*cupsVersion: 2.2
+
+*cupsFilter: "application/vnd.cups-pcl /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+*cupsFilter2: "application/pdf /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+*cupsFilter2: "application/postscript /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+*cupsFilter2: "application/vnd.cups-pdf /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+*cupsFilter2: "application/vnd.cups-postscript /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+*cupsFilter2: "application/vnd.cups-raw /usr/lib/cups/filter/sharp-mx3060-filter 0 -"
+
+*OpenGroup: General/General
+
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: A4
+*PageSize A4/A4 (210x297 mm): ""
+*PageSize A3/A3 (297x420 mm): ""
+*PageSize A5/A5 (148x210 mm): ""
+*PageSize B5/B5 (176x250 mm): ""
+*PageSize SRA3/SRA3 (320x450 mm): ""
+*PageSize Letter/Letter (8.5x11 in): ""
+*PageSize Legal/Legal (8.5x14 in): ""
+*PageSize Executive/Executive (7.25x10.5 in): ""
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion/Media Region: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: A4
+*PageRegion A4/A4 (210x297 mm): ""
+*PageRegion A3/A3 (297x420 mm): ""
+*PageRegion A5/A5 (148x210 mm): ""
+*PageRegion B5/B5 (176x250 mm): ""
+*PageRegion SRA3/SRA3 (320x450 mm): ""
+*PageRegion Letter/Letter (8.5x11 in): ""
+*PageRegion Legal/Legal (8.5x14 in): ""
+*PageRegion Executive/Executive (7.25x10.5 in): ""
+*CloseUI: *PageRegion
+
+*OpenUI *MediaType/Media Type: PickOne
+*OrderDependency: 20 AnySetup *MediaType
+*DefaultMediaType: Plain
+*MediaType Plain/Plain paper: ""
+*MediaType Recycled/Recycled paper: ""
+*MediaType Letterhead/Letterhead: ""
+*MediaType Preprinted/Preprinted: ""
+*MediaType Prepunched/Prepunched: ""
+*MediaType Bond/Bond: ""
+*MediaType Cardstock/Cardstock: ""
+*MediaType Labels/Labels: ""
+*MediaType Transparency/Transparency: ""
+*MediaType Envelope/Envelope: ""
+*CloseUI: *MediaType
+
+*OpenUI *MediaSource/Paper Tray: PickOne
+*OrderDependency: 30 AnySetup *MediaSource
+*DefaultMediaSource: Auto
+*MediaSource Auto/Automatic selection: ""
+*MediaSource Tray1/Tray 1: ""
+*MediaSource Tray2/Tray 2: ""
+*MediaSource Tray3/Tray 3: ""
+*MediaSource Tray4/Tray 4: ""
+*MediaSource Bypass/Multipurpose tray (bypass): ""
+*CloseUI: *MediaSource
+
+*OpenUI *Duplex/Two-Sided Printing: PickOne
+*OrderDependency: 40 AnySetup *Duplex
+*DefaultDuplex: None
+*Duplex None/Off (1-Sided): ""
+*Duplex DuplexNoTumble/Long-Edge Binding: ""
+*Duplex DuplexTumble/Short-Edge Binding: ""
+*CloseUI: *Duplex
+
+*OpenUI *Resolution/Output Resolution: PickOne
+*OrderDependency: 50 AnySetup *Resolution
+*DefaultResolution: 600dpi
+*Resolution 600dpi/600 dpi: ""
+*Resolution 1200dpi/1200 dpi: ""
+*CloseUI: *Resolution
+
+*OpenUI *TonerSave/Toner Save Mode: PickOne
+*OrderDependency: 60 AnySetup *TonerSave
+*DefaultTonerSave: Off
+*TonerSave Off/Off: ""
+*TonerSave On/On: ""
+*CloseUI: *TonerSave
+
+*CloseGroup: General
+
+*DefaultFont: Courier
+*DefaultImageableArea: A4
+*DefaultPaperDimension: A4
+
+*ImageableArea A4/A4 (210x297 mm): "17 17 578 825"
+*PaperDimension A4/A4 (210x297 mm): "595 842"
+*ImageableArea A3/A3 (297x420 mm): "17 17 825 1174"
+*PaperDimension A3/A3 (297x420 mm): "842 1191"
+*ImageableArea A5/A5 (148x210 mm): "17 17 403 578"
+*PaperDimension A5/A5 (148x210 mm): "420 595"
+*ImageableArea B5/B5 (176x250 mm): "17 17 482 692"
+*PaperDimension B5/B5 (176x250 mm): "499 709"
+*ImageableArea SRA3/SRA3 (320x450 mm): "17 17 890 1259"
+*PaperDimension SRA3/SRA3 (320x450 mm): "907 1276"
+*ImageableArea Letter/Letter (8.5x11 in): "18 18 594 774"
+*PaperDimension Letter/Letter (8.5x11 in): "612 792"
+*ImageableArea Legal/Legal (8.5x14 in): "18 18 594 990"
+*PaperDimension Legal/Legal (8.5x14 in): "612 1008"
+*ImageableArea Executive/Executive (7.25x10.5 in): "18 18 504 738"
+*PaperDimension Executive/Executive (7.25x10.5 in): "522 756"
+
+*MaxMediaWidth: "907"
+*MaxMediaHeight: "1276"
+*HWMargins: 17 17 17 17
+*VariablePaperSize: False
+*NonStandardCharSet: True
+*End

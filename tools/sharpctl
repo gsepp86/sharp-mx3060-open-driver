@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""sharpctl - status and defaults for a Sharp MX-3060N, without Sharp software.
+
+  sharpctl status    --host 192.168.1.50     printer state (PJL INFO STATUS)
+  sharpctl id        --host 192.168.1.50     model and firmware (PJL INFO ID)
+  sharpctl supplies  --host 192.168.1.50     toner levels (SNMP Printer MIB)
+  sharpctl default DUPLEX=ON --host ...     set a machine default (PJL DEFAULT)
+  sharpctl pjl 'INFO CONFIG' --host ...     send any PJL line and show the answer
+  sharpctl testpage  --host ...             print a small alignment page
+
+Talks PJL on TCP 9100 and SNMP on UDP 161. Output goes through the standard
+Printer MIB where the machine answers it, and never through Sharp's MIB.
+"""
+
+import argparse
+import socket
+import sys
+
+UEL = b"\x1b%-12345X"
+
+SUPPLIES_DESC = "1.3.6.1.2.1.43.11.1.1.6"
+SUPPLIES_MAX = "1.3.6.1.2.1.43.11.1.1.8"
+SUPPLIES_LEVEL = "1.3.6.1.2.1.43.11.1.1.9"
+
+
+# --- PJL over TCP 9100 -----------------------------------------------------
+
+def pjl(host, command, port=9100, timeout=6.0):
+    payload = UEL + b"@PJL " + command.encode() + b"\r\n" + UEL
+    with socket.create_connection((host, port), timeout=timeout) as link:
+        link.sendall(payload)
+        link.settimeout(1.5)
+        chunks = []
+        while True:
+            try:
+                data = link.recv(4096)
+            except socket.timeout:
+                break
+            if not data:
+                break
+            chunks.append(data)
+        return b"".join(chunks).decode("utf-8", "replace")
+
+
+# --- a very small SNMP v2c client ------------------------------------------
+
+def _tlv(tag, payload):
+    size = len(payload)
+    if size < 128:
+        length = bytes([size])
+    else:
+        raw = size.to_bytes((size.bit_length() + 7) // 8, "big")
+        length = bytes([0x80 | len(raw)]) + raw
+    return bytes([tag]) + length + payload
+
+
+def _int(value, tag=0x02):
+    if value == 0:
+        payload = b"\x00"
+    else:
+        payload = value.to_bytes((value.bit_length() + 8) // 8, "big")
+    return _tlv(tag, payload)
+
+
+def _base128(value):
+    out = [value & 0x7F]
+    value >>= 7
+    while value:
+        out.append((value & 0x7F) | 0x80)
+        value >>= 7
+    return bytes(reversed(out))
+
+
+def _oid(dotted):
+    arcs = [int(part) for part in dotted.strip(".").split(".")]
+    payload = bytes([arcs[0] * 40 + arcs[1]])
+    for arc in arcs[2:]:
+        payload += _base128(arc)
+    return _tlv(0x06, payload)
+
+
+def _parse(data, pos=0):
+    tag = data[pos]
+    pos += 1
+    size = data[pos]
+    pos += 1
+    if size & 0x80:
+        count = size & 0x7F
+        size = int.from_bytes(data[pos:pos + count], "big")
+        pos += count
+    return tag, data[pos:pos + size], pos + size
+
+
+def _oid_text(payload):
+    first = payload[0]
+    arcs = [first // 40, first % 40]
+    value = 0
+    for byte in payload[1:]:
+        value = (value << 7) | (byte & 0x7F)
+        if not byte & 0x80:
+            arcs.append(value)
+            value = 0
+    return ".".join(str(arc) for arc in arcs)
+
+
+def _value(tag, payload):
+    if tag == 0x04:
+        return payload.decode("utf-8", "replace")
+    if tag in (0x02, 0x41, 0x42, 0x43):
+        return int.from_bytes(payload, "big")
+    if tag in (0x80, 0x81, 0x82):
+        return None
+    return payload
+
+
+def _varbinds(data):
+    _, body, _ = _parse(data)
+    _, _, pos = _parse(body)
+    _, _, pos = _parse(body, pos)
+    _, pdu, _ = _parse(body, pos)
+    _, _, offset = _parse(pdu)
+    _, _, offset = _parse(pdu, offset)
+    _, _, offset = _parse(pdu, offset)
+    _, listing, _ = _parse(pdu, offset)
+    items = []
+    pos = 0
+    while pos < len(listing):
+        _, bind, pos = _parse(listing, pos)
+        tag_oid, oid, inner = _parse(bind)
+        tag_val, val, _ = _parse(bind, inner)
+        items.append((_oid_text(oid), _value(tag_val, val)))
+    return items
+
+
+def snmp_get(host, oid, community, pdu_tag=0xA0, request_id=1, port=161):
+    bind = _tlv(0x30, _oid(oid) + _tlv(0x05, b""))
+    pdu = _tlv(pdu_tag, _int(request_id) + _int(0) + _int(0) + _tlv(0x30, bind))
+    packet = _tlv(0x30, _int(1) + _tlv(0x04, community.encode()) + pdu)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as link:
+        link.settimeout(2.0)
+        link.sendto(packet, (host, port))
+        reply, _ = link.recvfrom(65535)
+    return _varbinds(reply)
+
+
+def snmp_walk(host, prefix, community):
+    """Walk a subtree with GETNEXT until it leaves the prefix."""
+    results = []
+    oid = prefix
+    for _ in range(200):
+        items = snmp_get(host, oid, community, pdu_tag=0xA1)
+        if not items:
+            break
+        next_oid, value = items[0]
+        if not next_oid.startswith(prefix) or value is None:
+            break
+        results.append((next_oid, value))
+        oid = next_oid
+    return results
+
+
+# --- commands --------------------------------------------------------------
+
+def _by_index(pairs, prefix):
+    """Key a table by its row index, so the three columns line up."""
+    return {oid[len(prefix):]: value for oid, value in pairs}
+
+
+def show_supplies(args):
+    try:
+        names = _by_index(snmp_walk(args.host, SUPPLIES_DESC, args.community),
+                          SUPPLIES_DESC)
+        levels = _by_index(snmp_walk(args.host, SUPPLIES_LEVEL, args.community),
+                           SUPPLIES_LEVEL)
+        maximum = _by_index(snmp_walk(args.host, SUPPLIES_MAX, args.community),
+                            SUPPLIES_MAX)
+    except socket.timeout:
+        print("SNMP timed out: is the SNMP agent enabled on the machine?")
+        return 1
+    except OSError as error:
+        print("SNMP error: %s" % error)
+        return 1
+    if not levels:
+        print("The machine did not answer the Printer MIB supplies table.")
+        return 1
+    for index, level in levels.items():
+        name = names.get(index, "supply%s" % index.replace(".", " "))
+        full = maximum.get(index, 0) or 0
+        if level in (-1, -2, -3):
+            shown = "not installed" if level == -1 else "unknown"
+        elif full > 0:
+            shown = "%d%% (%d/%d)" % (level * 100 // full, level, full)
+        else:
+            shown = str(level)
+        print("%-32s %s" % (name.strip()[:32], shown))
+    return 0
+
+
+def show_text(args, command):
+    answer = pjl(args.host, command)
+    answer = answer.replace("\x1b", "^[").replace("\x0c", "")
+    print(answer.strip() or "(no answer)")
+    return 0
+
+
+def set_default(args, setting):
+    answer = pjl(args.host, "DEFAULT %s" % setting)
+    print(answer.strip() or "(accepted)")
+    return 0
+
+
+def test_page(args):
+    lines = [
+        "Sharp MX-3060N - sharpctl test page",
+        "",
+        "Sent through: %s:9100 (PJL, plain PCL)" % args.host,
+        "",
+        "        1         2         3         4         5",
+        "123456789012345678901234567890123456789012345678901234567890",
+        "",
+        "If the line above is not geometrically straight, the printer",
+        "is scaling the page: check PageSize and the PPD margins.",
+        "",
+        "ISO A4 measured 210 x 297 mm",
+    ]
+    payload = b"\x1bE" + ("\r\n".join(lines) + "\r\n\x0c").encode("ascii")
+    with socket.create_connection((args.host, 9100), timeout=10) as link:
+        link.sendall(UEL + b'@PJL JOB NAME="sharpctl test"\r\n' + payload + UEL + b"@PJL EOJ\r\n" + UEL)
+    print("Test page sent.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="sharpctl", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=[
+        "status", "id", "config", "supplies", "default", "pjl", "testpage"])
+    parser.add_argument("argument", nargs="?", help="PJL line for pjl, KEY=VALUE for default")
+    parser.add_argument("--host", required=True, help="printer address")
+    parser.add_argument("--community", default="public", help="SNMP community")
+    args = parser.parse_args()
+
+    if args.command == "status":
+        return show_text(args, "INFO STATUS")
+    if args.command == "id":
+        return show_text(args, "INFO ID")
+    if args.command == "config":
+        return show_text(args, "INFO CONFIG")
+    if args.command == "supplies":
+        return show_supplies(args)
+    if args.command == "testpage":
+        return test_page(args)
+    if args.command == "pjl":
+        if not args.argument:
+            parser.error("pjl needs a command, e.g. 'INFO VARIABLES'")
+        return show_text(args, args.argument)
+    if args.command == "default":
+        if not args.argument:
+            parser.error("default needs KEY=VALUE, e.g. DUPLEX=ON")
+        return set_default(args, args.argument)
+    return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)

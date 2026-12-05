@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""CUPS filter for the Sharp MX-3060N (PCL6).
+
+Two jobs:
+  1. turn the incoming document into PCL (via Ghostscript's pxlmono for
+     PDF/PostScript, straight passthrough for PCL/raw jobs);
+  2. wrap it in a PJL job header carrying the options chosen in the PPD
+     (paper, tray, duplex, resolution, toner save, copies).
+
+The PJL tables below are the whole point of this driver: change a value there
+and it is what the machine receives.  Nothing here is Sharp code or firmware.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+UEL = b"\x1b%-12345X"
+GS = os.environ.get("SHARP_GS", "gs")
+
+# PPD option value -> (PJL media size name, page size in PostScript points)
+PAPER = {
+    "A4": ("A4", (595, 842)),
+    "A3": ("A3", (842, 1191)),
+    "A5": ("A5", (420, 595)),
+    "B5": ("B5", (499, 709)),
+    "SRA3": ("SRA3", (907, 1276)),
+    "Letter": ("LETTER", (612, 792)),
+    "Legal": ("LEGAL", (612, 1008)),
+    "Executive": ("EXECUTIVE", (522, 756)),
+}
+
+MEDIA_TYPE = {
+    "Plain": "PLAIN",
+    "Recycled": "RECYCLED",
+    "Letterhead": "LETTERHEAD",
+    "Preprinted": "PREPRINTED",
+    "Prepunched": "PREPUNCHED",
+    "Bond": "BOND",
+    "Cardstock": "CARDSTOCK",
+    "Labels": "LABELS",
+    "Transparency": "TRANSPARENCY",
+    "Envelope": "ENVELOPE",
+}
+
+# PPD value -> PJL MEDIASOURCE name (None: leave the choice to the machine)
+SOURCE = {
+    "Auto": None,
+    "Tray1": "TRAY1",
+    "Tray2": "TRAY2",
+    "Tray3": "TRAY3",
+    "Tray4": "TRAY4",
+    "Bypass": "TRAY5",
+}
+
+# PPD value -> PJL BINDING name
+DUPLEX = {
+    "None": None,
+    "DuplexNoTumble": "LONGEDGE",
+    "DuplexTumble": "SHORTEDGE",
+}
+
+
+def parse_options(argv):
+    opts = {}
+    for raw in argv[5:]:
+        for part in raw.split():
+            if "=" in part:
+                key, value = part.split("=", 1)
+                opts[key] = value
+    return opts
+
+
+def clean_name(title, limit=80):
+    text = (title or "job").replace('"', "").replace("\\", "")
+    text = "".join(ch for ch in text if 32 <= ord(ch) < 127)
+    return text[:limit] or "job"
+
+
+def build_pjl(opts, title, copies, enter_language):
+    """Return the PJL job header as bytes."""
+    page = opts.get("PageSize") or opts.get("PageRegion") or "A4"
+    paper = PAPER.get(page, PAPER["A4"])[0]
+    media = MEDIA_TYPE.get(opts.get("MediaType", "Plain"), "PLAIN")
+    binding = DUPLEX.get(opts.get("Duplex", "None"), None)
+    source = SOURCE.get(opts.get("MediaSource", "Auto"), None)
+    res = "1200" if opts.get("Resolution") == "1200dpi" else "600"
+
+    lines = [
+        '@PJL JOB NAME="%s"' % clean_name(title),
+        "@PJL SET PAPER=%s" % paper,
+        "@PJL SET MEDIATYPE=%s" % media,
+        "@PJL SET RESOLUTION=%s" % res,
+    ]
+    if source:
+        lines.append("@PJL SET MEDIASOURCE=%s" % source)
+    if binding:
+        lines.append("@PJL SET DUPLEX=ON")
+        lines.append("@PJL SET BINDING=%s" % binding)
+    else:
+        lines.append("@PJL SET DUPLEX=OFF")
+    if opts.get("TonerSave") == "On":
+        lines.append("@PJL SET ECONOMODE=ON")
+    try:
+        count = int(copies)
+    except (TypeError, ValueError):
+        count = 1
+    if count > 1:
+        lines.append("@PJL SET COPIES=%d" % count)
+    if enter_language:
+        lines.append("@PJL ENTER LANGUAGE=%s" % enter_language)
+    return UEL + ("\r\n".join(lines) + "\r\n").encode("ascii", "replace")
+
+
+def body_start(head):
+    """Offset of the real page data inside a PCL/PCL-XL stream.
+
+    Drops a leading universal exit sequence and the @PJL lines after it, so our
+    own header is the one that takes effect.
+    """
+    if not head.startswith(UEL):
+        return 0
+    position = len(UEL)
+    while True:
+        newline = head.find(b"\n", position)
+        if newline < 0:
+            return position
+        line = head[position:newline + 1].lstrip()
+        if line.startswith(b"@PJL "):
+            position = newline + 1
+            continue
+        return position
+
+
+def open_input(argv):
+    """The job file when CUPS passes one, stdin otherwise."""
+    if len(argv) > 6 and argv[6] and argv[6] != "-":
+        try:
+            return open(argv[6], "rb")
+        except OSError:
+            pass
+    return sys.stdin.buffer
+
+
+def copy_stream(source, destination):
+    shutil.copyfileobj(source, destination)
+
+
+def emit_passthrough(stream, head, opts, title, copies):
+    skip = body_start(head)
+    body = head[skip:]
+    language = "PCLXL" if body[:1] == b")" else None
+    out = sys.stdout.buffer
+    out.write(build_pjl(opts, title, copies, language))
+    out.write(body)
+    out.flush()
+    copy_stream(stream, out)
+
+
+def render_with_gs(source_path, output_path, opts):
+    """Run Ghostscript pxlmono; raise RuntimeError with its stderr on failure."""
+    page = opts.get("PageSize") or "A4"
+    width, height = PAPER.get(page, PAPER["A4"])[1]
+    dpi = "1200" if opts.get("Resolution") == "1200dpi" else "600"
+
+    cmd = [
+        GS, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER",
+        "-sDEVICE=pxlmono",
+        "-r%s" % dpi,
+        "-dFIXEDMEDIA", "-dPDFFitPage",
+        "-dDEVICEWIDTHPOINTS=%d" % width,
+        "-dDEVICEHEIGHTPOINTS=%d" % height,
+        "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
+        "-sOutputFile=%s" % output_path,
+        source_path,
+    ]
+    result = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode != 0:
+        raise RuntimeError(
+            "Ghostscript failed: %s"
+            % result.stderr.decode("utf-8", "replace").strip()
+        )
+
+
+def emit_rendered(stream, head, opts, title, copies):
+    with tempfile.TemporaryDirectory(prefix="sharp-mx3060-") as tmp_dir:
+        source = os.path.join(tmp_dir, "source")
+        output = os.path.join(tmp_dir, "output.pcl")
+        with open(source, "wb") as handle:
+            handle.write(head)
+            copy_stream(stream, handle)
+
+        render_with_gs(source, output, opts)
+
+        # Ghostscript writes its own UEL and @PJL header: ours must come first,
+        # so drop that preamble and keep the page data.
+        with open(output, "rb") as handle:
+            result_head = handle.read(4096)
+            start = body_start(result_head)
+            out = sys.stdout.buffer
+            out.write(build_pjl(opts, title, copies, "PCLXL"))
+            out.write(result_head[start:])
+            out.flush()
+            copy_stream(handle, out)
+
+
+def main(argv):
+    if len(argv) < 5:
+        sys.stderr.write(
+            "Usage: sharp-mx3060-filter job-id user title copies options [file]\n")
+        return 1
+
+    title = argv[3]
+    copies = argv[4]
+    opts = parse_options(argv)
+    stream = open_input(argv)
+    head = stream.read(4096)
+    body = head[body_start(head):]
+
+    if body.startswith(b"%PDF") or body.startswith(b"%!"):
+        try:
+            emit_rendered(stream, head, opts, title, copies)
+        except OSError as error:
+            sys.stderr.write("ERROR: cannot run Ghostscript (%s); install "
+                             "ghostscript with the pxlmono device\n" % error)
+            return 1
+        except RuntimeError as error:
+            sys.stderr.write("ERROR: %s\n" % error)
+            return 1
+    else:
+        emit_passthrough(stream, head, opts, title, copies)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv))
+    except BrokenPipeError:
+        sys.exit(0)

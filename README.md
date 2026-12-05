@@ -1,0 +1,163 @@
+# Sharp MX-3060N open driver
+
+An open-source printing driver for the **Sharp MX-3060N** monochrome MFP: a
+hand-written PPD with the machine's real options, a small CUPS filter, and a CLI
+for status, toner and machine defaults — without Sharp's driver package.
+
+| | Linux (CUPS) | Windows |
+|---|---|---|
+| Printing | PPD + filter in this repo | inbox Microsoft PCL6 class driver + install script |
+| Paper, tray, duplex, resolution, toner save | PPD options → PJL | printer preferences of the class driver |
+| Toner and printer status | `sharpctl` (PJL + SNMP) | `sharpctl` |
+| Scanning, fax, address book | not supported | not supported |
+
+The printing path is complete. Scanning, fax, Sharpdesk and the counter/login
+part of Sharp's utilities are **not** covered: no open-source project implements
+them for this family, and they would need per-model reverse engineering.
+
+## How it works
+
+The MX-3060N speaks PCL6 (PCL-XL) with PCL5 compatibility and PJL. So the driver
+is two parts:
+
+1. **Rendering** — Ghostscript's `pxlmono` device turns PDF or PostScript into
+   PCL-XL. It is open source, already packaged everywhere, and fast.
+2. **Job options** — the filter wraps the result in a PJL header built from the
+   PPD options (paper, media type, tray, duplex and binding, resolution, toner
+   save, copies). This is the part that Sharp's own CUPS package cannot express.
+
+The PPD is ours: every option in it maps to a PJL line in
+`filter/sharp-mx3060-filter`, in the tables at the top of the file. When the
+machine ignores a setting, edit the table — no rebuild needed.
+
+## Linux: install
+
+Requirements: CUPS 2.2 or newer, Ghostscript with the `pxlmono` device
+(`ghostscript` on Debian/Ubuntu and Fedora).
+
+```sh
+git clone https://github.com/<you>/sharp-mx3060-open-driver
+cd sharp-mx3060-open-driver
+sh scripts/install-linux.sh --host 192.168.1.50
+```
+
+(`sh` works even before the script's execute bit is set.)
+
+The script installs the filter in `/usr/lib/cups/filter`, creates the queue
+`Sharp-MX-3060N` with A4, long-edge duplex and automatic tray, and prints the
+next commands to run. Use `--name` and `--uri` to change the queue name or the
+device URI (`ipp://`, `lpd://`, …).
+
+Manual equivalent:
+
+```sh
+sudo install -m 0755 filter/sharp-mx3060-filter /usr/lib/cups/filter/
+sudo lpadmin -p Sharp-MX-3060N -E -v socket://192.168.1.50:9100 \
+     -P "$PWD/ppd/sharp-mx3060n.ppd" -o PageSize=A4 -o Duplex=DuplexNoTumble
+```
+
+Changing a default afterwards goes through CUPS as usual:
+
+```sh
+lpadmin -p Sharp-MX-3060N -o MediaSource=Tray2 -o Resolution=1200dpi
+```
+
+## Windows: install
+
+Sharp's package installs a spooler service, a status monitor, a firmware
+downloader and an address book alongside the actual driver. This script instead
+adds the queue with the **Microsoft PCL6 class driver** that ships with Windows:
+
+```powershell
+# PowerShell as Administrator
+.\windows\Install-SharpMX3060.ps1 -Address 192.168.1.50 -Duplex LongEdge -PaperSize A4
+```
+
+Options: `-PrinterName`, `-Duplex None|LongEdge|ShortEdge`, `-PaperSize`,
+`-DriverName` to force a specific installed PCL6 driver.
+
+Settings live in *Printer properties → Preferences*, and the queue can be
+deployed by group policy or `Add-Printer -ConnectionName` like any other. To
+remove Sharp's package entirely, uninstall it from *Apps & features*; the class
+driver queue keeps working.
+
+Scanning on Windows still needs Sharp's software, or scan-to-FTP/SMB/e-mail
+configured on the machine panel — no driver is involved.
+
+## `sharpctl`: status, toner, defaults
+
+```sh
+python3 tools/sharpctl status   --host 192.168.1.50   # printer state (PJL)
+python3 tools/sharpctl id       --host 192.168.1.50   # model, firmware
+python3 tools/sharpctl supplies --host 192.168.1.50   # toner (SNMP Printer MIB)
+python3 tools/sharpctl default DUPLEX=ON --host ...  # machine default (PJL)
+python3 tools/sharpctl pjl 'INFO CONFIG' --host ...  # any PJL line, raw answer
+python3 tools/sharpctl testpage --host ...           # small alignment page
+```
+
+`supplies` walks the standard Printer MIB
+(`1.3.6.1.2.1.43.11`) over UDP 161 with community `public`, so it does not need
+Sharp's MIB files. If your machine only reports supplies through its private MIB,
+the tool prints what it got instead of guessing.
+
+`pjl` is the probe to use when a setting does not stick: it sends exactly the
+line you give and shows the answer, so a rejected command is visible as an error
+instead of being silently ignored.
+
+## Settings mapping
+
+| PPD option | values | sent as |
+|---|---|---|
+| `PageSize` | A4, A3, A5, B5, SRA3, Letter, Legal, Executive | `@PJL SET PAPER=` + page size in points for Ghostscript |
+| `MediaType` | Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` |
+| `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (bypass = `TRAY5`) |
+| `Duplex` | None, DuplexNoTumble, DuplexTumble | `@PJL SET DUPLEX=ON\|OFF` + `@PJL SET BINDING=LONGEDGE\|SHORTEDGE` |
+| `Resolution` | 600dpi, 1200dpi | `@PJL SET RESOLUTION=` and `-r` for Ghostscript |
+| `TonerSave` | Off, On | `@PJL SET ECONOMODE=ON` |
+| copies | job attribute | `@PJL SET COPIES=` |
+
+PJL settings the firmware does not know are ignored by the printer by design,
+which is why the tables are the place to adjust them.
+
+## Known limits
+
+- Finisher options (staple, booklet, punch, output bin) are not in the PPD: their
+  PJL names differ between finisher configurations and cannot be guessed.
+- Front/back covers, page inserts and job retention/box printing are not
+  supported.
+- Scanning, fax, address book, department counters and the login part of Sharp's
+  utilities are out of scope.
+- Everything in this repository was written against the PCL6/PJL manuals and the
+  printer's own front panel. The code paths that could not be run on a real
+  MX-3060N are listed in [STATUS.md](STATUS.md) — start there if something
+  misbehaves.
+
+## Troubleshooting
+
+**A job stops and says "filter failed"** — read `/var/log/cups/error_log`: the
+filter writes the Ghostscript error there. The usual causes are a missing
+Ghostscript or a `pxlmono` device not enabled in a minimal build.
+
+**The tray/duplex is ignored** — probe the machine:
+
+```sh
+python3 tools/sharpctl pjl 'SET MEDIASOURCE=TRAY2' --host 192.168.1.50
+```
+
+An accepted command echoes back; a rejected one prints an error. Adjust the
+`SOURCE` / `DUPLEX` tables in the filter to what the machine accepts.
+
+**Pages are scaled or shifted** — compare with `sharpctl testpage`; if the ruler
+is not 60 columns wide, check `PageSize` and `ImageableArea` in the PPD.
+
+## Legal
+
+Unofficial project, not affiliated with or endorsed by Sharp. It contains no
+Sharp code, firmware or driver binaries: only a PPD and filters written from the
+public PCL and PJL specifications. PCL, PJL and PCL-XL are described in public
+printer documentation; the trademark names belong to their owners.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Ghostscript is used as a separate program under its
+own license (GPL/AGPL depending on the build).
