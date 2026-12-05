@@ -161,9 +161,9 @@ sharpctl preset list
 ```
 
 `apply` runs `lpadmin -p <queue> -o key=value …`, so the queue keeps the preset
-until the next change. On Windows the same set is saved in *Printer properties →
-Preferences*; a preset file can be applied with `-Preset` in the install script
-for the options it knows.
+until the next change. On Windows presets are the driver's own *Printer
+properties → Preferences*: `sharpctl preset show <name>` prints the values to
+type there, or the ones the install script takes (`-Duplex`, `-PaperSize`).
 
 ## Settings mapping
 
