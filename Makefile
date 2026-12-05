@@ -1,8 +1,8 @@
-VERSION  ?= 1.1.0
+VERSION  ?= 1.2.0
 PREFIX   ?= /usr/local
 CUPS_FILTER_DIR ?= /usr/lib/cups/filter
 NAME      = sharp-mx3060-open-driver-$(VERSION)
-FILES     = README.md LICENSE Makefile ppd filter scripts windows tools
+FILES     = README.md LICENSE Makefile ppd filter presets scripts windows tools
 
 .PHONY: all help install uninstall dist lint clean
 

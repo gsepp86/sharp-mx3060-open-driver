@@ -102,9 +102,15 @@ def main():
         ("DensityMagenta", tables.DENSITY),
         ("DensityYellow", tables.DENSITY),
         ("Poster", tables.POSTER),
+        ("Tray1Type", tables.MEDIA_TYPE),
+        ("Tray2Type", tables.MEDIA_TYPE),
+        ("Tray3Type", tables.MEDIA_TYPE),
+        ("Tray4Type", tables.MEDIA_TYPE),
+        ("BypassType", tables.MEDIA_TYPE),
     ]
     for option, table in pairs:
-        missing = [value for value in options.get(option, []) if value not in table]
+        known = set(table) | ({"Auto"} if option.endswith("Type") else set())
+        missing = [value for value in options.get(option, []) if value not in known]
         if missing:
             ok = fail("%s values with no table entry in the filter: %s"
                       % (option, ", ".join(missing)))

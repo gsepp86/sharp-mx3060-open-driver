@@ -114,6 +114,15 @@ POSTER = {
     "4x4": "4x4",
 }
 
+# PPD MediaSource value -> PPD option holding that tray's paper type
+TRAY_OPTIONS = {
+    "Tray1": "Tray1Type",
+    "Tray2": "Tray2Type",
+    "Tray3": "Tray3Type",
+    "Tray4": "Tray4Type",
+    "Bypass": "BypassType",
+}
+
 
 def parse_options(argv):
     opts = {}
@@ -165,6 +174,11 @@ def build_pjl(opts, title, copies, enter_language):
     page = opts.get("PageSize") or opts.get("PageRegion") or "A4"
     paper = PAPER.get(page, PAPER["A4"])[0]
     media = MEDIA_TYPE.get(opts.get("MediaType", "Plain"), "PLAIN")
+    tray_option = TRAY_OPTIONS.get(opts.get("MediaSource", "Auto"))
+    if tray_option:
+        tray_type = opts.get(tray_option, "Auto")
+        if tray_type in MEDIA_TYPE:
+            media = MEDIA_TYPE[tray_type]
     binding = DUPLEX.get(opts.get("Duplex", "None"), None)
     source = SOURCE.get(opts.get("MediaSource", "Auto"), None)
     res = "1200" if opts.get("Resolution") == "1200dpi" else "600"

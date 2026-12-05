@@ -67,6 +67,51 @@
     color: var(--text);
   }
 
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 10px;
+  }
+  .preset-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 14px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #0f141a;
+    color: var(--text);
+  }
+  .preset-row select {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 14px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #0f141a;
+    color: var(--text);
+  }
+  .preset-row button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #21262d;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .preset-row button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
   .pane[hidden] { display: none; }
 
   .caption {
@@ -348,6 +393,26 @@
     driver usa per ciascuna scelta. I controlli sono attivi: prova a cambiarli.
   </p>
 
+  <section class="card presets">
+    <h2>Profili preimpostati</h2>
+    <div class="preset-row">
+      <input id="preset-name" type="text" placeholder="nome del profilo" autocomplete="off">
+      <button type="button" id="preset-save" class="primary">Salva</button>
+    </div>
+    <div class="preset-row">
+      <select id="preset-list" aria-label="Profili salvati"><option value="">nessun profilo</option></select>
+      <button type="button" id="preset-apply">Richiama</button>
+      <button type="button" id="preset-delete">Elimina</button>
+    </div>
+    <pre id="preset-cli"></pre>
+    <p class="note">
+      Le due finestre e i profili condividono lo stesso stato: richiamarne uno
+      cambia entrambe. Su Linux lo stesso profilo è un file JSON in
+      <code>~/.config/sharp-mx3060</code>; <code>presets/</code> ne ha quattro
+      di esempio da copiare lì.
+    </p>
+  </section>
+
   <div class="switch" role="tablist" aria-label="Sistema">
     <button role="tab" data-pane="linux" aria-selected="true">Linux · CUPS</button>
     <button role="tab" data-pane="windows" aria-selected="false">Windows</button>
@@ -416,6 +481,8 @@
             <option value="Bypass">Multiuso</option>
           </select>
         </div>
+
+        <div id="lx-trays"></div>
 
         <div class="field">
           <label for="lx-duplex">Fronte/retro</label>
@@ -638,6 +705,7 @@
                 <option value="Envelope">Busta</option>
               </select>
             </div>
+            <div id="wn-trays"></div>
           </div>
 
           <div class="group">
@@ -816,6 +884,11 @@
     staple: false,
     groupCopies: "Yes",
     poster: "Off",
+    tray1Type: "Auto",
+    tray2Type: "Auto",
+    tray3Type: "Auto",
+    tray4Type: "Auto",
+    bypassType: "Auto",
     copies: 1
   };
 
@@ -840,11 +913,14 @@
   function render() {
     const paper = PAPER[state.pageSize] || PAPER.A4;
     const grouped = state.groupCopies !== "No";
+    const trayType = TRAY_STATE[state.source];
+    let mediaType = state.mediaType;
+    if (trayType && state[trayType] !== "Auto") mediaType = state[trayType];
     const lines = [
       '<span class="dim">\\x1b%-12345X</span>',
       '@PJL JOB NAME="documento.pdf"',
       '@PJL SET PAPER=' + paper[0],
-      "@PJL SET MEDIATYPE=" + (MEDIA[state.mediaType] || "PLAIN"),
+      "@PJL SET MEDIATYPE=" + (MEDIA[mediaType] || "PLAIN"),
       "@PJL SET RESOLUTION=" + (state.resolution === "1200dpi" ? "1200" : "600")
     ];
 
@@ -907,6 +983,51 @@
     render();
   }
 
+  const PRESETS_KEY = "sharp-mx3060-presets";
+  const TRAY_STATE = {
+    Tray1: "tray1Type", Tray2: "tray2Type", Tray3: "tray3Type",
+    Tray4: "tray4Type", Bypass: "bypassType"
+  };
+  const TRAY_TYPES = [
+    ["tray1Type", "cassetto 1"],
+    ["tray2Type", "cassetto 2"],
+    ["tray3Type", "cassetto 3"],
+    ["tray4Type", "cassetto 4"],
+    ["bypassType", "multiuso"]
+  ];
+  const TYPES = [
+    ["Auto", "Come sopra"], ["Plain", "Normale"],
+    ["Recycled", "Riciclata"], ["Letterhead", "Carta intestata"],
+    ["Preprinted", "Prestampata"], ["Prepunched", "Perforata"],
+    ["Bond", "Bond"], ["Cardstock", "Cartoncino"], ["Labels", "Etichette"],
+    ["Transparency", "Lucidi"], ["Envelope", "Busta"]
+  ];
+
+  function buildTrays(container, prefix) {
+    TRAY_TYPES.forEach(function (entry) {
+      const field = document.createElement("div");
+      field.className = "field";
+      const label = document.createElement("label");
+      label.htmlFor = prefix + "-" + entry[0];
+      label.textContent = "Tipo nel " + entry[1];
+      const select = document.createElement("select");
+      select.id = prefix + "-" + entry[0];
+      select.dataset.key = entry[0];
+      TYPES.forEach(function (pair) {
+        const option = document.createElement("option");
+        option.value = pair[0];
+        option.textContent = pair[1];
+        select.appendChild(option);
+      });
+      field.appendChild(label);
+      field.appendChild(select);
+      container.appendChild(field);
+    });
+  }
+
+  buildTrays(document.getElementById("lx-trays"), "lx");
+  buildTrays(document.getElementById("wn-trays"), "wn");
+
   document.querySelectorAll("[data-key]").forEach(function (element) {
     element.addEventListener("change", function () {
       const key = element.dataset.key;
@@ -945,6 +1066,90 @@
     });
   });
 
+  function presetLoad() {
+    try {
+      return JSON.parse(localStorage.getItem(PRESETS_KEY) || "{}") || {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function presetStore(presets) {
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+    } catch (error) {
+      document.getElementById("preset-cli").textContent =
+        "Impossibile salvare: memoria del browser non disponibile.";
+    }
+  }
+
+  function presetCli(name, values) {
+    const parts = ["python3 tools/sharpctl preset save " + name];
+    Object.keys(values).sort().forEach(function (key) {
+      parts.push("--option " + key + "=" + values[key]);
+    });
+    document.getElementById("preset-cli").textContent = parts.join(" \\\n  ");
+  }
+
+  function presetRefresh(selected) {
+    const presets = presetLoad();
+    const list = document.getElementById("preset-list");
+    list.innerHTML = "";
+    const names = Object.keys(presets).sort();
+    if (!names.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "nessun profilo";
+      list.appendChild(option);
+      return;
+    }
+    names.forEach(function (name) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      list.appendChild(option);
+    });
+    if (selected && presets[selected]) list.value = selected;
+  }
+
+  document.getElementById("preset-save").addEventListener("click", function () {
+    const field = document.getElementById("preset-name");
+    const name = (field.value || "").trim();
+    if (!name) {
+      field.focus();
+      return;
+    }
+    const presets = presetLoad();
+    const values = Object.assign({}, state);
+    presets[name] = values;
+    presetStore(presets);
+    presetRefresh(name);
+    field.value = "";
+    presetCli(name, values);
+  });
+
+  document.getElementById("preset-apply").addEventListener("click", function () {
+    const name = document.getElementById("preset-list").value;
+    const presets = presetLoad();
+    if (!name || !presets[name]) return;
+    Object.keys(presets[name]).forEach(function (key) {
+      state[key] = presets[name][key];
+    });
+    sync();
+    presetCli(name, presets[name]);
+  });
+
+  document.getElementById("preset-delete").addEventListener("click", function () {
+    const name = document.getElementById("preset-list").value;
+    const presets = presetLoad();
+    if (!name || !presets[name]) return;
+    delete presets[name];
+    presetStore(presets);
+    presetRefresh();
+    document.getElementById("preset-cli").textContent = "eliminato " + name;
+  });
+
+  presetRefresh();
   sync();
 </script>
 </body>

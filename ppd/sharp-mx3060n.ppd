@@ -85,6 +85,86 @@
 *MediaSource Bypass/Multipurpose tray (bypass): ""
 *CloseUI: *MediaSource
 
+*OpenUI *Tray1Type/Paper type in tray 1: PickOne
+*OrderDependency: 31 AnySetup *Tray1Type
+*DefaultTray1Type: Auto
+*Tray1Type Auto/Same as Media Type: ""
+*Tray1Type Plain/Plain paper: ""
+*Tray1Type Recycled/Recycled paper: ""
+*Tray1Type Letterhead/Letterhead: ""
+*Tray1Type Preprinted/Preprinted: ""
+*Tray1Type Prepunched/Prepunched: ""
+*Tray1Type Bond/Bond: ""
+*Tray1Type Cardstock/Cardstock: ""
+*Tray1Type Labels/Labels: ""
+*Tray1Type Transparency/Transparency: ""
+*Tray1Type Envelope/Envelope: ""
+*CloseUI: *Tray1Type
+
+*OpenUI *Tray2Type/Paper type in tray 2: PickOne
+*OrderDependency: 32 AnySetup *Tray2Type
+*DefaultTray2Type: Auto
+*Tray2Type Auto/Same as Media Type: ""
+*Tray2Type Plain/Plain paper: ""
+*Tray2Type Recycled/Recycled paper: ""
+*Tray2Type Letterhead/Letterhead: ""
+*Tray2Type Preprinted/Preprinted: ""
+*Tray2Type Prepunched/Prepunched: ""
+*Tray2Type Bond/Bond: ""
+*Tray2Type Cardstock/Cardstock: ""
+*Tray2Type Labels/Labels: ""
+*Tray2Type Transparency/Transparency: ""
+*Tray2Type Envelope/Envelope: ""
+*CloseUI: *Tray2Type
+
+*OpenUI *Tray3Type/Paper type in tray 3: PickOne
+*OrderDependency: 33 AnySetup *Tray3Type
+*DefaultTray3Type: Auto
+*Tray3Type Auto/Same as Media Type: ""
+*Tray3Type Plain/Plain paper: ""
+*Tray3Type Recycled/Recycled paper: ""
+*Tray3Type Letterhead/Letterhead: ""
+*Tray3Type Preprinted/Preprinted: ""
+*Tray3Type Prepunched/Prepunched: ""
+*Tray3Type Bond/Bond: ""
+*Tray3Type Cardstock/Cardstock: ""
+*Tray3Type Labels/Labels: ""
+*Tray3Type Transparency/Transparency: ""
+*Tray3Type Envelope/Envelope: ""
+*CloseUI: *Tray3Type
+
+*OpenUI *Tray4Type/Paper type in tray 4: PickOne
+*OrderDependency: 34 AnySetup *Tray4Type
+*DefaultTray4Type: Auto
+*Tray4Type Auto/Same as Media Type: ""
+*Tray4Type Plain/Plain paper: ""
+*Tray4Type Recycled/Recycled paper: ""
+*Tray4Type Letterhead/Letterhead: ""
+*Tray4Type Preprinted/Preprinted: ""
+*Tray4Type Prepunched/Prepunched: ""
+*Tray4Type Bond/Bond: ""
+*Tray4Type Cardstock/Cardstock: ""
+*Tray4Type Labels/Labels: ""
+*Tray4Type Transparency/Transparency: ""
+*Tray4Type Envelope/Envelope: ""
+*CloseUI: *Tray4Type
+
+*OpenUI *BypassType/Paper type in bypass: PickOne
+*OrderDependency: 35 AnySetup *BypassType
+*DefaultBypassType: Auto
+*BypassType Auto/Same as Media Type: ""
+*BypassType Plain/Plain paper: ""
+*BypassType Recycled/Recycled paper: ""
+*BypassType Letterhead/Letterhead: ""
+*BypassType Preprinted/Preprinted: ""
+*BypassType Prepunched/Prepunched: ""
+*BypassType Bond/Bond: ""
+*BypassType Cardstock/Cardstock: ""
+*BypassType Labels/Labels: ""
+*BypassType Transparency/Transparency: ""
+*BypassType Envelope/Envelope: ""
+*CloseUI: *BypassType
+
 *OpenUI *Duplex/Two-Sided Printing: PickOne
 *OrderDependency: 40 AnySetup *Duplex
 *DefaultDuplex: None

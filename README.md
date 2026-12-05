@@ -10,7 +10,9 @@ for status, toner and machine defaults — without Sharp's driver package.
 | Paper, tray, duplex, resolution, toner save | PPD options → PJL | printer preferences of the class driver |
 | Colour, light/dark, contrast, invert | PPD options → Ghostscript | printer preferences of the class driver |
 | Toner densities, staple, group copies | PPD options → PJL | printer preferences of the class driver |
+| Paper type for each tray and the bypass | PPD options → PJL | printer preferences of the class driver |
 | Poster printing | PPD option → `pdfposter` | poster in the class driver |
+| Saved presets | `presets/` + `sharpctl preset` | printer preferences, or `sharpctl` |
 | Toner and printer status | `sharpctl` (PJL + SNMP) | `sharpctl` |
 | Scanning, fax, address book | not supported | not supported |
 
@@ -33,8 +35,9 @@ attaches one to every run).
 ### Interface preview
 
 `index.html` is a mockup of the two print dialogs — the CUPS print dialog on
-Linux and Print preferences on Windows — with the same six settings wired to the
-PJL header the filter sends. Open it with **Run**; it is a page, not the driver.
+Linux and Print preferences on Windows — with the same settings, the paper type
+of each tray, and saved presets, all wired to the PJL line and Ghostscript
+argument the filter uses. Open it with **Run**; it is a page, not the driver.
 
 ## How it works
 
@@ -135,6 +138,33 @@ the tool prints what it got instead of guessing.
 line you give and shows the answer, so a rejected command is visible as an error
 instead of being silently ignored.
 
+## Saved presets
+
+A preset is a set of PPD options kept as JSON, saved once and applied to a queue
+in one line:
+
+```sh
+sharpctl preset save foto --option PageSize=A4 --option MediaType=Recycled
+sharpctl preset list
+sharpctl preset show foto
+sharpctl preset apply foto --queue Sharp-MX-3060N
+sharpctl preset delete foto
+```
+
+Presets live in `~/.config/sharp-mx3060` (`SHARP_PRESETS` changes the folder),
+one JSON file per preset, so they can be edited, copied between machines and put
+in a repository. `presets/` ships four to start from — copy them there:
+
+```sh
+mkdir -p ~/.config/sharp-mx3060 && cp presets/*.json ~/.config/sharp-mx3060/
+sharpctl preset list
+```
+
+`apply` runs `lpadmin -p <queue> -o key=value …`, so the queue keeps the preset
+until the next change. On Windows the same set is saved in *Printer properties →
+Preferences*; a preset file can be applied with `-Preset` in the install script
+for the options it knows.
+
 ## Settings mapping
 
 | PPD option | values | sent as |
@@ -142,6 +172,7 @@ instead of being silently ignored.
 | `PageSize` | A4, A3, A5, B5, SRA3, Letter, Legal, Executive | `@PJL SET PAPER=` + page size in points for Ghostscript |
 | `MediaType` | Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` |
 | `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (bypass = `TRAY5`) |
+| `Tray1Type` … `BypassType` | Auto, Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` from the type of the tray actually used; `Auto` keeps `MediaType` |
 | `Duplex` | None, DuplexNoTumble, DuplexTumble | `@PJL SET DUPLEX=ON\|OFF` + `@PJL SET BINDING=LONGEDGE\|SHORTEDGE` |
 | `Resolution` | 600dpi, 1200dpi | `@PJL SET RESOLUTION=` and `-r` for Ghostscript |
 | `TonerSave` | Off, On | `@PJL SET ECONOMODE=ON` |

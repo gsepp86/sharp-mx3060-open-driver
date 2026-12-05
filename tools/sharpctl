@@ -8,12 +8,26 @@
   sharpctl pjl 'INFO CONFIG' --host ...     send any PJL line and show the answer
   sharpctl testpage  --host ...             print a small alignment page
 
+  sharpctl preset list
+  sharpctl preset save foto --option PageSize=A4 --option MediaType=Recycled
+  sharpctl preset show foto
+  sharpctl preset apply foto --queue Sharp-MX-3060N
+  sharpctl preset delete foto
+
+Presets are JSON files in ~/.config/sharp-mx3060 (override with SHARP_PRESETS).
+`apply` turns one into `lpadmin -o key=value` calls for the queue, so a job
+reuses it at once; `--option` is repeated for each PPD option to store.
+
 Talks PJL on TCP 9100 and SNMP on UDP 161. Output goes through the standard
 Printer MIB where the machine answers it, and never through Sharp's MIB.
 """
 
 import argparse
+import json
+import os
+import shutil
 import socket
+import subprocess
 import sys
 
 UEL = b"\x1b%-12345X"
@@ -21,6 +35,10 @@ UEL = b"\x1b%-12345X"
 SUPPLIES_DESC = "1.3.6.1.2.1.43.11.1.1.6"
 SUPPLIES_MAX = "1.3.6.1.2.1.43.11.1.1.8"
 SUPPLIES_LEVEL = "1.3.6.1.2.1.43.11.1.1.9"
+
+PRESET_DIR = os.environ.get(
+    "SHARP_PRESETS",
+    os.path.join(os.path.expanduser("~"), ".config", "sharp-mx3060"))
 
 
 # --- PJL over TCP 9100 -----------------------------------------------------
@@ -230,14 +248,127 @@ def test_page(args):
     return 0
 
 
+# --- presets ----------------------------------------------------------------
+
+def preset_file(name):
+    return os.path.join(PRESET_DIR, name + ".json")
+
+
+def preset_names():
+    if not os.path.isdir(PRESET_DIR):
+        return []
+    return sorted(entry[:-5] for entry in os.listdir(PRESET_DIR)
+                  if entry.endswith(".json"))
+
+
+def preset_read(name):
+    try:
+        with open(preset_file(name), encoding="ascii") as handle:
+            options = json.load(handle)
+    except (OSError, ValueError) as error:
+        print("cannot read preset %r: %s" % (name, error))
+        return None
+    if not isinstance(options, dict):
+        print("preset %r is not a set of options" % name)
+        return None
+    return options
+
+
+def preset_write(name):
+    options = {}
+    for raw in name["option"]:
+        if "=" not in raw:
+            print("error: --option needs KEY=VALUE, not %r" % raw)
+            return 2
+        key, value = raw.split("=", 1)
+        options[key] = value
+    if not options:
+        print("error: give at least one --option KEY=VALUE to save")
+        return 2
+    try:
+        os.makedirs(PRESET_DIR, exist_ok=True)
+        with open(preset_file(name["preset"]), "w", encoding="ascii") as handle:
+            json.dump(options, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+    except OSError as error:
+        print("cannot write preset: %s" % error)
+        return 1
+    print("saved %s in %s" % (name["preset"], PRESET_DIR))
+    return 0
+
+
+def preset_apply(args, name):
+    options = preset_read(name)
+    if options is None:
+        return 1
+    command = ["lpadmin", "-p", args.queue]
+    for key, value in sorted(options.items()):
+        command += ["-o", "%s=%s" % (key, value)]
+    if not shutil.which("lpadmin"):
+        print("lpadmin not found; run on the CUPS host:\n  " + " ".join(command))
+        return 1
+    result = subprocess.run(command)
+    if result.returncode == 0:
+        print("queue %s now uses preset %s" % (args.queue, name))
+    return result.returncode
+
+
+def preset_command(args):
+    action = args.argument
+    name = args.rest[0] if args.rest else None
+    if action == "list":
+        names = preset_names()
+        if not names:
+            print("no preset in %s" % PRESET_DIR)
+            return 0
+        for entry in names:
+            options = preset_read(entry) or {}
+            print("%-16s %s" % (entry, " ".join(
+                "%s=%s" % item for item in sorted(options.items()))))
+        return 0
+    if not name:
+        print("error: preset %s needs a name, e.g. sharpctl preset save foto "
+              "--option PageSize=A4" % action)
+        return 2
+    if action == "save":
+        return preset_write({"preset": name, "option": args.option})
+    if action == "show":
+        options = preset_read(name)
+        if options is None:
+            return 1
+        for key, value in sorted(options.items()):
+            print("%s=%s" % (key, value))
+        return 0
+    if action == "apply":
+        return preset_apply(args, name)
+    if action == "delete":
+        try:
+            os.remove(preset_file(name))
+        except OSError as error:
+            print("cannot delete preset: %s" % error)
+            return 1
+        print("deleted %s" % name)
+        return 0
+    print("error: preset action is list, save, show, apply or delete")
+    return 2
+
+
 def main():
     parser = argparse.ArgumentParser(prog="sharpctl", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=[
-        "status", "id", "config", "supplies", "default", "pjl", "testpage"])
-    parser.add_argument("argument", nargs="?", help="PJL line for pjl, KEY=VALUE for default")
+        "status", "id", "config", "supplies", "default", "pjl", "testpage",
+        "preset"])
+    parser.add_argument("argument", nargs="?",
+                        help="PJL line for pjl, KEY=VALUE for default, "
+                             "action for preset")
+    parser.add_argument("rest", nargs="*", help="preset name")
     parser.add_argument("--host", required=True, help="printer address")
     parser.add_argument("--community", default="public", help="SNMP community")
+    parser.add_argument("--queue", default="Sharp-MX-3060N",
+                        help="CUPS queue for preset apply")
+    parser.add_argument("--option", action="append", default=[],
+                        help="KEY=VALUE to store, repeated for each option")
     args = parser.parse_args()
 
     if args.command == "status":
@@ -250,6 +381,8 @@ def main():
         return show_supplies(args)
     if args.command == "testpage":
         return test_page(args)
+    if args.command == "preset":
+        return preset_command(args)
     if args.command == "pjl":
         if not args.argument:
             parser.error("pjl needs a command, e.g. 'INFO VARIABLES'")

@@ -15,6 +15,8 @@ print, not as a job for the office.
 - Colour mode, brightness, contrast and invert — Ghostscript's `pxlcolor` /
   `pxlmono` devices and a `settransfer` function; no printer command is involved.
 - Poster sheets — `pdfposter` tiles the PDF before rendering.
+- Saved presets — `sharpctl preset` writes JSON files and applies them with
+  `lpadmin -o key=value`, which CUPS does as documented.
 - The PPD and the CUPS queue: the PPD is checked by `tools/check-ppd` in CI
   against the filter tables, and the filter is plain Python 3 with the standard
   library only.
@@ -27,6 +29,7 @@ print, not as a job for the office.
 | `@PJL SET ECONOMODE=` | toner save is a printer-specific PJL variable; the machine may ignore it |
 | `@PJL SET DUPLEX=` + `BINDING=` | standard PJL, but the binding names accepted vary between firmwares |
 | `@PJL SET DENSITY…=` | per-toner density is a Sharp variable, not part of the PJL standard; names and range are unconfirmed |
+| `@PJL SET MEDIATYPE=` from a tray type | the per-tray type overrides the job-wide type only when that tray is chosen; whether the machine takes the type of the tray with the tray number is untested |
 | `@PJL SET STAPLE=ON` | finishing names differ between finisher configurations; only plain stapling is offered |
 | `@PJL SET COPIES=` and collated copies | the printer groups copies; a collated set is repeated by the filter, which must line up with CUPS' own copy handling |
 | Ghostscript `pxlcolor` output | PCL-XL is what the machine speaks, but colour at 1200 dpi and A3/SRA3 rendering must be checked |
