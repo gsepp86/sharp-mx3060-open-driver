@@ -30,7 +30,8 @@ print, not as a job for the office.
 | `@PJL SET DUPLEX=` + `BINDING=` | standard PJL, but the binding names accepted vary between firmwares |
 | `@PJL SET DENSITY…=` | per-toner density is a Sharp variable, not part of the PJL standard; names and range are unconfirmed |
 | `@PJL SET MEDIATYPE=` from a tray type | the per-tray type overrides the job-wide type only when that tray is chosen; whether the machine takes the type of the tray with the tray number is untested |
-| `@PJL SET STAPLE=ON` | finishing names differ between finisher configurations; only plain stapling is offered |
+| `@PJL SET STAPLE=ON` | finishing names differ between finisher configurations; only plain stapling is offered, and it is the driver default |
+| `@PJL SET MEDIASOURCE=` with `TraySelection` | the tray is sent only in manual selection; automatic selection leaves the choice to the machine |
 | `@PJL SET COPIES=` and collated copies | the printer groups copies; a collated set is repeated by the filter, which must line up with CUPS' own copy handling |
 | Ghostscript `pxlcolor` output | PCL-XL is what the machine speaks, but colour at 1200 dpi and A3/SRA3 rendering must be checked |
 | Removing Ghostscript's own PJL header | the filter strips the UEL/`@PJL` preamble of the rendered file so its own header wins; check that duplex, paper and colour still apply |

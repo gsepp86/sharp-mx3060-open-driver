@@ -32,7 +32,7 @@ Both versions are in this repository:
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
-that tarball as a GitHub release (v1.2.0, and again for every push to main
+that tarball as a GitHub release (v1.4.0, and again for every push to main
 with a new version), where both installers above are in one download.
 
 ### Interface preview
@@ -164,7 +164,12 @@ sharpctl preset list
 sharpctl preset show foto
 sharpctl preset apply foto --queue Sharp-MX-3060N
 sharpctl preset delete foto
+sharpctl reset --queue Sharp-MX-3060N
 ```
+
+`reset` puts back what the driver starts with — colour, brightness, contrast,
+inversion, the four densities, toner save, staple on, grouped copies, no poster —
+and is what the *Ripristina* buttons in the print dialogs do for their settings.
 
 Presets live in `~/.config/sharp-mx3060` (`SHARP_PRESETS` changes the folder),
 one JSON file per preset, so they can be edited, copied between machines and put
@@ -186,7 +191,8 @@ type there, or the ones the install script takes (`-Duplex`, `-PaperSize`).
 |---|---|---|
 | `PageSize` | A4, A3, A5, B5, SRA3, Letter, Legal, Executive | `@PJL SET PAPER=` + page size in points for Ghostscript |
 | `MediaType` | Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` |
-| `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (bypass = `TRAY5`) |
+| `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (bypass = `TRAY5`), only with `TraySelection` `Manual` |
+| `TraySelection` | Auto, Manual | `Auto` lets the machine pick the tray by paper size; `Manual` uses `MediaSource` |
 | `Tray1Type` … `BypassType` | Auto, Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` from the type of the tray actually used; `Auto` keeps `MediaType` |
 | `Duplex` | None, DuplexNoTumble, DuplexTumble | `@PJL SET DUPLEX=ON\|OFF` + `@PJL SET BINDING=LONGEDGE\|SHORTEDGE` |
 | `Resolution` | 600dpi, 1200dpi | `@PJL SET RESOLUTION=` and `-r` for Ghostscript |
@@ -196,7 +202,7 @@ type there, or the ones the install script takes (`-Duplex`, `-PaperSize`).
 | `Contrast` | 1–5 | `settransfer`, 1 softest, 5 hardest |
 | `Invert` | True, False | `settransfer` with `1 exch sub` |
 | `DensityBlack` … `DensityYellow` | 1–5 | `@PJL SET DENSITY…=`, 80–120 % |
-| `Staple` | True, False | `@PJL SET STAPLE=ON` |
+| `Staple` | True, False | `@PJL SET STAPLE=ON`; the driver defaults to `True` |
 | `GroupCopies` | Yes, No | `@PJL SET COPIES=` (grouped) or the filter repeats the document (collated) |
 | `Poster` | Off, 2x2, 3x3, 4x4 | `pdfposter -p …` before Ghostscript |
 | copies | job attribute | `@PJL SET COPIES=` |

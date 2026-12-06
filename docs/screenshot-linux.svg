@@ -1,138 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1100" viewBox="0 0 400 1100" font-family="-apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif">
-  <rect width="400" height="1100" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="790" viewBox="0 0 760 790" font-family="-apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif">
+  <rect width="760" height="790" fill="#0d1117"/>
 
-  <text x="16" y="42" font-size="21" font-weight="600" fill="#e6edf3">Anteprima dell'interfaccia</text>
-  <text x="16" y="66" font-size="12.5" fill="#8b949e">Le stesse impostazioni nelle due finestre di</text>
-  <text x="16" y="83" font-size="12.5" fill="#8b949e">stampa. I controlli sono attivi: prova a</text>
-  <text x="16" y="100" font-size="12.5" fill="#8b949e">cambiarli.</text>
+  <text x="20" y="40" font-size="21" font-weight="600" fill="#e6edf3">Anteprima dell'interfaccia</text>
+  <text x="20" y="63" font-size="12.5" fill="#8b949e">Le stesse impostazioni nelle due finestre di stampa; lo schermo orizzontale le distende in due colonne e mostra</text>
+  <text x="20" y="80" font-size="12.5" fill="#8b949e">le due finestre insieme, con le opzioni più usate in evidenza.</text>
 
-  <rect x="16" y="112" width="368" height="40" rx="10" fill="#161b22" stroke="#262d38"/>
-  <rect x="20" y="116" width="176" height="32" rx="7" fill="#21262d"/>
-  <text x="108" y="137" font-size="13" font-weight="600" fill="#e6edf3" text-anchor="middle">Linux · CUPS</text>
-  <text x="292" y="137" font-size="13" font-weight="600" fill="#8b949e" text-anchor="middle">Windows</text>
+  <rect x="20" y="96" width="368" height="34" rx="9" fill="#161b22" stroke="#262d38"/>
+  <rect x="24" y="100" width="176" height="26" rx="6" fill="#21262d"/>
+  <text x="112" y="117" font-size="12" font-weight="600" fill="#e6edf3" text-anchor="middle">Linux · CUPS</text>
+  <text x="292" y="117" font-size="12" font-weight="600" fill="#8b949e" text-anchor="middle">Windows</text>
 
-  <text x="16" y="172" font-size="10" letter-spacing="0.4" fill="#8b949e">FINESTRA DI STAMPA</text>
-  <text x="384" y="172" font-size="10" letter-spacing="0.4" fill="#8b949e" text-anchor="end">GTK 4 · DIALOGO CUPS</text>
+  <text x="20" y="154" font-size="10" letter-spacing="0.4" fill="#8b949e">FINESTRA DI STAMPA</text>
+  <text x="740" y="154" font-size="10" letter-spacing="0.4" fill="#8b949e" text-anchor="end">GTK 4 · DIALOGO CUPS ORIZZONTALE</text>
 
-  <rect x="16" y="182" width="368" height="848" rx="12" fill="#242424" stroke="#3a3a3a"/>
-  <path d="M16 194 a12 12 0 0 1 12-12 h344 a12 12 0 0 1 12 12 v26 h-368 z" fill="#303030"/>
-  <text x="30" y="212" font-size="12.5" font-weight="600" fill="#ffffff">Stampa</text>
-  <circle cx="330" cy="208" r="7" fill="#4a4a4a"/>
-  <circle cx="348" cy="208" r="7" fill="#4a4a4a"/>
-  <circle cx="366" cy="208" r="7" fill="#4a4a4a"/>
+  <rect x="20" y="166" width="720" height="548" rx="12" fill="#242424" stroke="#3a3a3a"/>
+  <path d="M20 178 a12 12 0 0 1 12-12 h696 a12 12 0 0 1 12 12 v26 h-720 z" fill="#303030"/>
+  <text x="36" y="196" font-size="12.5" font-weight="600" fill="#ffffff">Stampa</text>
+  <circle cx="676" cy="192" r="7" fill="#4a4a4a"/>
+  <circle cx="694" cy="192" r="7" fill="#4a4a4a"/>
+  <circle cx="712" cy="192" r="7" fill="#4a4a4a"/>
 
-  <rect x="28" y="230" width="344" height="54" rx="8" fill="#2d2d2d"/>
-  <rect x="38" y="240" width="26" height="26" rx="6" fill="#3d6da8"/>
-  <text x="51" y="257" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">MX</text>
-  <text x="74" y="252" font-size="12.5" font-weight="600" fill="#ffffff">Sharp-MX-3060N</text>
-  <text x="74" y="269" font-size="10" fill="#9a9a9a">In linea · 192.168.1.50:9100</text>
+  <rect x="36" y="206" width="500" height="28" rx="7" fill="#2b2b2b" stroke="#4a4a4a"/>
+  <text x="48" y="225" font-size="11.5" fill="#8e8e8e">profilo: scrivi il nome</text>
+  <rect x="548" y="206" width="176" height="28" rx="7" fill="#353535" stroke="#4a4a4a"/>
+  <text x="636" y="225" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">Richiama</text>
 
-  <!-- righe -->
-  <g font-size="10.5" fill="#ededed">
-    <rect x="200" y="302" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="318">Formato carta</text>
-    <text x="210" y="319" font-size="10" fill="#ffffff">A4 (210 × 297 mm)</text>
+  <rect x="36" y="242" width="688" height="30" rx="8" fill="#2b2b2b"/>
+  <text x="48" y="262" font-size="11.5" font-weight="600" fill="#ffffff">Selezione cassetto</text>
+  <circle cx="222" cy="258" r="7" fill="#3584e4"/>
+  <circle cx="222" cy="258" r="3" fill="#ffffff"/>
+  <text x="236" y="262" font-size="11.5" fill="#ededed">Automatica</text>
+  <circle cx="332" cy="258" r="7" fill="none" stroke="#8e8e8e" stroke-width="1.2"/>
+  <text x="346" y="262" font-size="11.5" fill="#ededed">Manuale</text>
 
-    <rect x="200" y="338" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="354">Tipo di carta</text>
-    <text x="210" y="355" font-size="10" fill="#ffffff">Normale</text>
+  <g font-size="11" fill="#ededed">
+    <rect x="28" y="284" width="344" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="40" y="306" font-weight="600">Fascicola</text>
+    <rect x="330" y="291" width="34" height="20" rx="10" fill="#3584e4"/>
+    <circle cx="353" cy="301" r="7" fill="#ffffff"/>
 
-    <rect x="200" y="374" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="390">Cassetto</text>
-    <text x="210" y="391" font-size="10" fill="#ffffff">Cassetto 1</text>
+    <rect x="28" y="326" width="344" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="40" y="348" font-weight="600">Formato carta</text>
+    <rect x="252" y="330" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="347" font-size="10.5" fill="#ffffff">A4</text>
 
-    <rect x="200" y="410" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="426">Tipo nel cassetto 1</text>
-    <text x="210" y="427" font-size="10" fill="#ffffff">Come sopra</text>
+    <text x="40" y="382">Tipo di carta</text>
+    <rect x="252" y="364" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="381" font-size="10.5" fill="#ffffff">Normale</text>
 
-    <rect x="200" y="446" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="462">Tipo nel cassetto 2</text>
-    <text x="210" y="463" font-size="10" fill="#ffffff">Come sopra</text>
+    <rect x="28" y="396" width="344" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="40" y="418" font-weight="600">Cassetto</text>
+    <rect x="252" y="400" width="114" height="26" rx="7" fill="#333333" stroke="#3f3f3f"/>
+    <text x="262" y="417" font-size="10.5" fill="#8e8e8e">Automatica</text>
 
-    <rect x="200" y="482" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="498">Tipo nel cassetto 3</text>
-    <text x="210" y="499" font-size="10" fill="#ffffff">Come sopra</text>
+    <rect x="28" y="438" width="344" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="40" y="460" font-weight="600">Fronte/retro</text>
+    <rect x="252" y="442" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="459" font-size="10.5" fill="#ffffff">Lato lungo</text>
 
-    <rect x="200" y="518" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="534">Tipo nel cassetto 4</text>
-    <text x="210" y="535" font-size="10" fill="#ffffff">Come sopra</text>
+    <rect x="28" y="480" width="344" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="40" y="502" font-weight="600">Copie</text>
+    <rect x="236" y="484" width="30" height="26" rx="5" fill="#353535" stroke="#4a4a4a"/>
+    <text x="251" y="502" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">−</text>
+    <rect x="268" y="484" width="42" height="26" rx="5" fill="#2b2b2b"/>
+    <text x="289" y="502" font-size="10.5" fill="#ffffff" text-anchor="middle">1</text>
+    <rect x="312" y="484" width="30" height="26" rx="5" fill="#353535" stroke="#4a4a4a"/>
+    <text x="327" y="502" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">+</text>
 
-    <rect x="200" y="554" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="570">Tipo nel multiuso</text>
-    <text x="210" y="571" font-size="10" fill="#ffffff">Come sopra</text>
+    <text x="40" y="536">Raggruppa copie</text>
+    <rect x="252" y="518" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="535" font-size="10.5" fill="#ffffff">Sì · a gruppi</text>
 
-    <rect x="200" y="590" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="606">Fronte/retro</text>
-    <text x="210" y="607" font-size="10" fill="#ffffff">Lato lungo</text>
+    <text x="40" y="578">Poster</text>
+    <rect x="252" y="560" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="577" font-size="10.5" fill="#ffffff">No</text>
 
-    <rect x="200" y="626" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="642">Risoluzione</text>
-    <text x="210" y="643" font-size="10" fill="#ffffff">600 dpi</text>
-
-    <text x="28" y="678">Copie</text>
-    <rect x="310" y="662" width="62" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="322" y="679" font-size="10" fill="#ffffff">1</text>
-
-    <text x="28" y="714">Risparmio toner</text>
-    <rect x="316" y="699" width="40" height="22" rx="11" fill="#c9c9c9"/>
-    <circle cx="327" cy="710" r="8" fill="#ffffff"/>
-
-    <rect x="200" y="734" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="750">Modalità colore</text>
-    <text x="210" y="751" font-size="10" fill="#ffffff">Colore</text>
-
-    <rect x="200" y="770" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="786">Chiaro scuro</text>
-    <text x="210" y="787" font-size="10" fill="#ffffff">3 · invariato</text>
-
-    <rect x="200" y="806" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="822">Contrasto</text>
-    <text x="210" y="823" font-size="10" fill="#ffffff">3 · invariato</text>
-
-    <text x="28" y="858">Inverti colori</text>
-    <rect x="316" y="843" width="40" height="22" rx="11" fill="#c9c9c9"/>
-    <circle cx="327" cy="854" r="8" fill="#ffffff"/>
-
-    <text x="28" y="894">Fascicola</text>
-    <rect x="316" y="879" width="40" height="22" rx="11" fill="#c9c9c9"/>
-    <circle cx="327" cy="890" r="8" fill="#ffffff"/>
-
-    <rect x="200" y="914" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="930">Raggruppa copie</text>
-    <text x="210" y="931" font-size="10" fill="#ffffff">Sì · a gruppi</text>
-
-    <rect x="200" y="950" width="172" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
-    <text x="28" y="966">Poster</text>
-    <text x="210" y="967" font-size="10" fill="#ffffff">No</text>
+    <text x="40" y="620">Tipo nel cassetto 1–4 e multiuso</text>
+    <rect x="252" y="602" width="114" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="262" y="619" font-size="10.5" fill="#ffffff">Come sopra</text>
   </g>
 
-  <!-- separatori -->
-  <g stroke="#333333" stroke-width="0.6">
-    <line x1="28" y1="334" x2="372" y2="334"/>
-    <line x1="28" y1="370" x2="372" y2="370"/>
-    <line x1="28" y1="406" x2="372" y2="406"/>
-    <line x1="28" y1="442" x2="372" y2="442"/>
-    <line x1="28" y1="478" x2="372" y2="478"/>
-    <line x1="28" y1="514" x2="372" y2="514"/>
-    <line x1="28" y1="550" x2="372" y2="550"/>
-    <line x1="28" y1="586" x2="372" y2="586"/>
-    <line x1="28" y1="622" x2="372" y2="622"/>
-    <line x1="28" y1="658" x2="372" y2="658"/>
-    <line x1="28" y1="694" x2="372" y2="694"/>
-    <line x1="28" y1="730" x2="372" y2="730"/>
-    <line x1="28" y1="766" x2="372" y2="766"/>
-    <line x1="28" y1="802" x2="372" y2="802"/>
-    <line x1="28" y1="838" x2="372" y2="838"/>
-    <line x1="28" y1="874" x2="372" y2="874"/>
-    <line x1="28" y1="910" x2="372" y2="910"/>
-    <line x1="28" y1="946" x2="372" y2="946"/>
+  <g font-size="11" fill="#ededed">
+    <rect x="388" y="284" width="336" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="400" y="306" font-weight="600">Modalità colore</text>
+    <rect x="608" y="288" width="104" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="618" y="305" font-size="10.5" fill="#ffffff">Colore</text>
+
+    <rect x="388" y="326" width="336" height="34" rx="6" fill="rgba(53,132,228,0.16)"/>
+    <text x="400" y="348" font-weight="600">Chiaro scuro</text>
+    <rect x="560" y="338" width="112" height="6" rx="3" fill="#4a4a4a"/>
+    <rect x="560" y="338" width="56" height="6" rx="3" fill="#3584e4"/>
+    <circle cx="616" cy="341" r="7" fill="#ffffff"/>
+    <text x="682" y="349" font-size="10.5" fill="#ffffff">3</text>
+    <text x="706" y="349" font-size="9" fill="#ffffff">R</text>
+
+    <text x="400" y="382">Contrasto</text>
+    <rect x="560" y="372" width="112" height="6" rx="3" fill="#4a4a4a"/>
+    <rect x="560" y="372" width="56" height="6" rx="3" fill="#3584e4"/>
+    <circle cx="616" cy="375" r="7" fill="#ffffff"/>
+    <text x="682" y="383" font-size="10.5" fill="#ffffff">3</text>
+    <text x="706" y="383" font-size="9" fill="#ffffff">R</text>
+
+    <text x="400" y="416">Inverti colori</text>
+    <rect x="676" y="402" width="34" height="20" rx="10" fill="#c9c9c9"/>
+    <circle cx="687" cy="412" r="7" fill="#ffffff"/>
+
+    <text x="400" y="450">Densità nero</text>
+    <rect x="608" y="434" width="104" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="618" y="451" font-size="10.5" fill="#ffffff">3</text>
+
+    <text x="400" y="484">Densità ciano</text>
+    <rect x="608" y="468" width="104" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="618" y="485" font-size="10.5" fill="#ffffff">3</text>
+
+    <text x="400" y="518">Densità magenta</text>
+    <rect x="608" y="502" width="104" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="618" y="519" font-size="10.5" fill="#ffffff">3</text>
+
+    <text x="400" y="552">Densità giallo</text>
+    <rect x="608" y="536" width="104" height="26" rx="7" fill="#3a3a3a" stroke="#4a4a4a"/>
+    <text x="618" y="553" font-size="10.5" fill="#ffffff">3</text>
   </g>
 
-  <rect x="196" y="992" width="72" height="28" rx="7" fill="#353535" stroke="#4a4a4a"/>
-  <text x="232" y="1011" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Annulla</text>
-  <rect x="278" y="992" width="88" height="28" rx="7" fill="#3584e4"/>
-  <text x="322" y="1011" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Stampa</text>
+  <rect x="388" y="578" width="336" height="40" rx="6" fill="rgba(53,132,228,0.16)"/>
+  <text x="400" y="603" font-weight="600" font-size="11" fill="#ededed">Taratura colori</text>
+  <rect x="600" y="585" width="112" height="26" rx="7" fill="#353535" stroke="#4a4a4a"/>
+  <text x="656" y="603" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Ripristina</text>
 
-  <text x="16" y="1070" font-size="10" fill="#8b949e">Le opzioni sono quelle del PPD sharp-mx3060n.ppd, in ogni</text>
-  <text x="16" y="1086" font-size="10" fill="#8b949e">programma e in lpadmin.</text>
+  <text x="388" y="646" font-size="9.5" fill="#8e8e8e">Colore, luminosità, contrasto, inversione e densità</text>
+  <text x="388" y="660" font-size="9.5" fill="#8e8e8e">tornano a metà; le righe PJL e settransfer cambiano sotto.</text>
+
+  <rect x="512" y="676" width="104" height="28" rx="7" fill="#353535" stroke="#4a4a4a"/>
+  <text x="564" y="695" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Annulla</text>
+  <rect x="628" y="676" width="96" height="28" rx="7" fill="#3584e4"/>
+  <text x="676" y="695" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Stampa</text>
+
+  <text x="20" y="740" font-size="10" fill="#8b949e">Lo schermo orizzontale (≥ 900 px) toglie il selettore Linux/Windows e mostra le due finestre,</text>
+  <text x="20" y="756" font-size="10" fill="#8b949e">ognuna con i campi in due colonne; sul telefono restano una alla volta e in colonna.</text>
+  <text x="20" y="774" font-size="10" fill="#8b949e">Fascicola è il predefinito: la spunta si toglie per non fascicolare.</text>
 </svg>

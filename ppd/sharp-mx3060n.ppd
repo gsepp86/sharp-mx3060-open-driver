@@ -1,15 +1,15 @@
 *PPD-Adobe: "4.3"
 
 *FormatVersion: "4.3"
-*FileVersion: "1.1"
+*FileVersion: "1.4"
 *LanguageEncoding: ISOLatin1
 *LanguageVersion: English
 *PCFileName: "SHMX3060.PPD"
 *Manufacturer: "Sharp"
-*ModelName: "Sharp MX-3060N open PCL6 driver v1.1"
+*ModelName: "Sharp MX-3060N open PCL6 driver v1.4"
 *Product: "(Sharp MX-3060N)"
 *ShortNickName: "Sharp MX-3060N open"
-*NickName: "Sharp MX-3060N open PCL6 driver v1.1"
+*NickName: "Sharp MX-3060N open PCL6 driver v1.4"
 *PSVersion: "(3.0)"
 *LanguageLevel: "3"
 *ColorDevice: True
@@ -84,6 +84,13 @@
 *MediaSource Tray4/Tray 4: ""
 *MediaSource Bypass/Multipurpose tray (bypass): ""
 *CloseUI: *MediaSource
+
+*OpenUI *TraySelection/Tray Selection: PickOne
+*OrderDependency: 30 AnySetup *TraySelection
+*DefaultTraySelection: Auto
+*TraySelection Auto/Automatic (by paper size): ""
+*TraySelection Manual/Manual (choose the tray): ""
+*CloseUI: *TraySelection
 
 *OpenUI *Tray1Type/Paper type in tray 1: PickOne
 *OrderDependency: 31 AnySetup *Tray1Type
@@ -271,7 +278,7 @@
 
 *OpenUI *Staple/Staple: Boolean
 *OrderDependency: 45 AnySetup *Staple
-*DefaultStaple: False
+*DefaultStaple: True
 *Staple True/On: ""
 *Staple False/Off: ""
 *CloseUI: *Staple

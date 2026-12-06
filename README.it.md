@@ -33,7 +33,7 @@ Le due versioni sono in questa repo:
 
 Su GitHub, *Code → Download ZIP* le prende entrambe senza git; `make dist`
 costruisce `sharp-mx3060-open-driver-<versione>.tar.gz`. Il job `release`
-pubblica quell'archivio come release GitHub (v1.2.0, e di nuovo a ogni push su
+pubblica quell'archivio come release GitHub (v1.4.0, e di nuovo a ogni push su
 main con una versione nuova): i due installer sono in un solo download.
 
 ### Anteprima dell'interfaccia
@@ -164,7 +164,12 @@ sharpctl preset list
 sharpctl preset show foto
 sharpctl preset apply foto --queue Sharp-MX-3060N
 sharpctl preset delete foto
+sharpctl reset --queue Sharp-MX-3060N
 ```
+
+`reset` rimette quello con cui il driver parte — colore, luminosità, contrasto,
+inversione, le quattro densità, risparmio toner, fascicola attivo, copie a gruppi,
+nessun poster — ed è quello che fanno i tasti *Ripristina* delle finestre.
 
 I profili stanno in `~/.config/sharp-mx3060` (`SHARP_PRESETS` cambia la
 cartella), un file JSON per profilo, quindi si possono modificare, copiare tra
@@ -187,7 +192,8 @@ valori da reinserire lì, oppure quelli che lo script di installazione accetta
 |---|---|---|
 | `PageSize` | A4, A3, A5, B5, SRA3, Letter, Legal, Executive | `@PJL SET PAPER=` + formato in punti per Ghostscript |
 | `MediaType` | Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` |
-| `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (multiuso = `TRAY5`) |
+| `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (multiuso = `TRAY5`), solo con `TraySelection` `Manual` |
+| `TraySelection` | Auto, Manual | `Auto` lascia scegliere il cassetto dalla carta; `Manual` usa `MediaSource` |
 | `Tray1Type` … `BypassType` | Auto, Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` con il tipo del cassetto usato; `Auto` tiene `MediaType` |
 | `Duplex` | None, DuplexNoTumble, DuplexTumble | `@PJL SET DUPLEX=ON\|OFF` + `@PJL SET BINDING=LONGEDGE\|SHORTEDGE` |
 | `Resolution` | 600dpi, 1200dpi | `@PJL SET RESOLUTION=` e `-r` per Ghostscript |
@@ -197,7 +203,7 @@ valori da reinserire lì, oppure quelli che lo script di installazione accetta
 | `Contrast` | 1–5 | `settransfer`, 1 più tenue, 5 più marcato |
 | `Invert` | True, False | `settransfer` con `1 exch sub` |
 | `DensityBlack` … `DensityYellow` | 1–5 | `@PJL SET DENSITY…=`, 80–120 % |
-| `Staple` | True, False | `@PJL SET STAPLE=ON` |
+| `Staple` | True, False | `@PJL SET STAPLE=ON`; il driver parte da `True` |
 | `GroupCopies` | Yes, No | `@PJL SET COPIES=` (a gruppi) o il filtro ripete il documento (a fascicoli) |
 | `Poster` | Off, 2x2, 3x3, 4x4 | `pdfposter -p …` prima di Ghostscript |
 | copie | attributo del lavoro | `@PJL SET COPIES=` |

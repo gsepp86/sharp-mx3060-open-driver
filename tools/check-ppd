@@ -126,6 +126,12 @@ def main():
             ok = fail("%s offers values the filter does not know: %s"
                       % (option, ", ".join(unexpected)))
 
+    unexpected = [v for v in options.get("TraySelection", [])
+                  if v not in {"Auto", "Manual"}]
+    if unexpected:
+        ok = fail("TraySelection offers values the filter does not know: %s"
+                  % ", ".join(unexpected))
+
     booleans = ("Invert", "Staple")
     for option in booleans:
         unexpected = [v for v in options.get(option, []) if v not in {"True", "False"}]

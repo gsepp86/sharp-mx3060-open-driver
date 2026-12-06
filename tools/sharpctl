@@ -13,6 +13,7 @@
   sharpctl preset show foto
   sharpctl preset apply foto --queue Sharp-MX-3060N
   sharpctl preset delete foto
+  sharpctl reset --queue Sharp-MX-3060N
 
 Presets are JSON files in ~/.config/sharp-mx3060 (override with SHARP_PRESETS).
 `apply` turns one into `lpadmin -o key=value` calls for the queue, so a job
@@ -313,6 +314,36 @@ def preset_apply(args, name):
     return result.returncode
 
 
+# What a reset puts back on the queue; the PPD defaults, one by one
+DEFAULTS = {
+    "ColorMode": "Color",
+    "Brightness": "3",
+    "Contrast": "3",
+    "Invert": "False",
+    "DensityBlack": "3",
+    "DensityCyan": "3",
+    "DensityMagenta": "3",
+    "DensityYellow": "3",
+    "TonerSave": "Off",
+    "Staple": "True",
+    "GroupCopies": "Yes",
+    "Poster": "Off",
+}
+
+
+def reset_queue(args):
+    command = ["lpadmin", "-p", args.queue]
+    for key, value in sorted(DEFAULTS.items()):
+        command += ["-o", "%s=%s" % (key, value)]
+    if not shutil.which("lpadmin"):
+        print("lpadmin not found; run on the CUPS host:\n  " + " ".join(command))
+        return 1
+    result = subprocess.run(command)
+    if result.returncode == 0:
+        print("queue %s is back on the default settings" % args.queue)
+    return result.returncode
+
+
 def preset_command(args):
     action = args.argument
     name = args.rest[0] if args.rest else None
@@ -325,8 +356,7 @@ def preset_command(args):
             options = preset_read(entry) or {}
             print("%-16s %s" % (entry, " ".join(
                 "%s=%s" % item for item in sorted(options.items()))))
-        return 0
-    if not name:
+        return 0    if not name:
         print("error: preset %s needs a name, e.g. sharpctl preset save foto "
               "--option PageSize=A4" % action)
         return 2
@@ -358,7 +388,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=[
         "status", "id", "config", "supplies", "default", "pjl", "testpage",
-        "preset"])
+        "preset", "reset"])
     parser.add_argument("argument", nargs="?",
                         help="PJL line for pjl, KEY=VALUE for default, "
                              "action for preset")
@@ -383,6 +413,8 @@ def main():
         return test_page(args)
     if args.command == "preset":
         return preset_command(args)
+    if args.command == "reset":
+        return reset_queue(args)
     if args.command == "pjl":
         if not args.argument:
             parser.error("pjl needs a command, e.g. 'INFO VARIABLES'")

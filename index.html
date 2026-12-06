@@ -114,6 +114,150 @@
 
   .pane[hidden] { display: none; }
 
+  .panes { display: grid; gap: 26px; }
+
+  .fields { display: grid; gap: 0; }
+
+  .stepper {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #4a4a4a;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .stepper button {
+    width: 30px;
+    border: 0;
+    background: #353535;
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .stepper input {
+    width: 46px;
+    text-align: center;
+    border: 0;
+    border-radius: 0;
+    background: #2b2b2b;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    padding: 6px 0;
+  }
+  .windows .stepper { border-color: #d0d0d0; }
+  .windows .stepper button { background: #f3f3f3; color: #1b1b1b; }
+  .windows .stepper input { background: #ffffff; color: #1b1b1b; }
+
+  .slider { display: inline-flex; align-items: center; gap: 8px; }
+  .slider input[type="range"] {
+    width: 122px;
+    accent-color: #3584e4;
+  }
+  .windows .slider input[type="range"] { accent-color: #0067c0; }
+  .slider output {
+    font-size: 12px;
+    min-width: 14px;
+    text-align: center;
+    opacity: 0.85;
+  }
+
+  .reset {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #4a4a4a;
+    background: #353535;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .windows .reset {
+    border-color: #d0d0d0;
+    background: #fbfbfb;
+    color: #1b1b1b;
+  }
+
+  .preset-quick {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .preset-quick input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid #4a4a4a;
+    background: #2b2b2b;
+    color: inherit;
+  }
+  .windows .preset-quick input {
+    border-color: #d0d0d0;
+    background: #ffffff;
+    color: #1b1b1b;
+  }
+  .preset-quick button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #4a4a4a;
+    background: #353535;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .windows .preset-quick button {
+    border-color: #d0d0d0;
+    background: #fbfbfb;
+    color: #1b1b1b;
+  }
+
+  .tray-select {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #2b2b2b;
+    font-size: 13px;
+  }
+  .windows .tray-select { background: #f5f6f7; }
+  .tray-select > span { font-weight: 600; }
+  .tray-select label { display: flex; align-items: center; gap: 6px; }
+  .tray-select input { accent-color: #3584e4; }
+  .windows .tray-select input { accent-color: #0067c0; }
+
+  .field.key {
+    margin: 0 -8px;
+    padding-left: 8px;
+    padding-right: 8px;
+    background: rgba(47, 129, 247, 0.08);
+    border-radius: 6px;
+  }
+  .field.key label { font-weight: 600; }
+  .windows .field.key { background: rgba(0, 103, 192, 0.06); }
+  .windows .group.key { background: rgba(0, 103, 192, 0.06); border-radius: 8px; }
+
+  @media (min-width: 900px) {
+    .switch { display: none; }
+    .panes { grid-template-columns: 1fr; max-width: 1000px; margin: 0 auto; }
+    .fields { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+    [data-tab-body]:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 20px;
+      align-items: start;
+    }
+  }
+
   .caption {
     display: flex;
     flex-wrap: wrap;
@@ -413,12 +557,15 @@
     </p>
   </section>
 
+  <datalist id="preset-names"></datalist>
+
   <div class="switch" role="tablist" aria-label="Sistema">
     <button role="tab" data-pane="linux" aria-selected="true">Linux · CUPS</button>
     <button role="tab" data-pane="windows" aria-selected="false">Windows</button>
   </div>
 
   <!-- ---------------- Linux ---------------- -->
+  <div class="panes">
   <section class="pane" id="pane-linux">
     <p class="caption"><b>Finestra di stampa</b><span>GTK 4 · dialogo CUPS</span></p>
 
@@ -440,7 +587,25 @@
           </span>
         </div>
 
-        <div class="field">
+        <div class="preset-quick">
+          <input id="lx-preset" list="preset-names" type="text" placeholder="profilo: scrivi il nome" autocomplete="off">
+          <button type="button" data-quick-preset>Richiama</button>
+        </div>
+
+        <div class="tray-select">
+          <span>Selezione cassetto</span>
+          <label><input type="radio" name="lx-tray" value="Auto" data-key="traySelection"> Automatica</label>
+          <label><input type="radio" name="lx-tray" value="Manual" data-key="traySelection"> Manuale</label>
+        </div>
+
+        <div class="fields">
+
+        <div class="field key">
+          <label for="lx-staple">Fascicola<span class="hint">Predefinito: attivo; togli la spunta per non fascicolare</span></label>
+          <input id="lx-staple" type="checkbox" data-key="staple">
+        </div>
+
+        <div class="field key">
           <label for="lx-size">Formato carta</label>
           <select id="lx-size" data-key="pageSize">
             <option value="A4">A4 (210 × 297 mm)</option>
@@ -470,7 +635,7 @@
           </select>
         </div>
 
-        <div class="field">
+        <div class="field key">
           <label for="lx-source">Cassetto</label>
           <select id="lx-source" data-key="source">
             <option value="Auto">Automatica</option>
@@ -484,7 +649,7 @@
 
         <div id="lx-trays"></div>
 
-        <div class="field">
+        <div class="field key">
           <label for="lx-duplex">Fronte/retro</label>
           <select id="lx-duplex" data-key="duplex">
             <option value="None">Solo fronte</option>
@@ -501,9 +666,13 @@
           </select>
         </div>
 
-        <div class="field">
+        <div class="field key">
           <label for="lx-copies">Copie</label>
-          <input id="lx-copies" type="number" min="1" max="99" data-key="copies" value="1">
+          <span class="stepper">
+            <button type="button" data-step="-1" aria-label="Una copia in meno">−</button>
+            <input id="lx-copies" type="number" min="1" max="99" data-key="copies" value="1">
+            <button type="button" data-step="1" aria-label="Una copia in più">+</button>
+          </span>
         </div>
 
         <div class="field">
@@ -511,7 +680,7 @@
           <input id="lx-toner" type="checkbox" data-key="tonerSave">
         </div>
 
-        <div class="field">
+        <div class="field key">
           <label for="lx-color">Modalità colore</label>
           <select id="lx-color" data-key="colorMode">
             <option value="Color">Colore</option>
@@ -521,24 +690,20 @@
 
         <div class="field">
           <label for="lx-bright">Chiaro scuro<span class="hint">1 più chiaro, 5 più scuro</span></label>
-          <select id="lx-bright" data-key="brightness">
-            <option value="1">1 · più chiaro</option>
-            <option value="2">2</option>
-            <option value="3">3 · invariato</option>
-            <option value="4">4</option>
-            <option value="5">5 · più scuro</option>
-          </select>
+          <span class="slider">
+            <input id="lx-bright" type="range" min="1" max="5" step="1" data-key="brightness">
+            <output data-output="brightness">3</output>
+            <button type="button" class="reset" data-reset="brightness">Reset</button>
+          </span>
         </div>
 
         <div class="field">
-          <label for="lx-contrast">Contrasto</label>
-          <select id="lx-contrast" data-key="contrast">
-            <option value="1">1 · più tenue</option>
-            <option value="2">2</option>
-            <option value="3">3 · invariato</option>
-            <option value="4">4</option>
-            <option value="5">5 · più marcato</option>
-          </select>
+          <label for="lx-contrast">Contrasto<span class="hint">1 più tenue, 5 più marcato</span></label>
+          <span class="slider">
+            <input id="lx-contrast" type="range" min="1" max="5" step="1" data-key="contrast">
+            <output data-output="contrast">3</output>
+            <button type="button" class="reset" data-reset="contrast">Reset</button>
+          </span>
         </div>
 
         <div class="field">
@@ -564,11 +729,11 @@
         </div>
 
         <div class="field">
-          <label for="lx-staple">Fascicola</label>
-          <input id="lx-staple" type="checkbox" data-key="staple">
+          <label>Taratura colori<span class="hint">Rimette colore, densità e inversione a metà</span></label>
+          <button type="button" class="reset" data-reset="colour">Ripristina</button>
         </div>
 
-        <div class="field">
+        <div class="field key">
           <label for="lx-group">Raggruppa copie</label>
           <select id="lx-group" data-key="groupCopies">
             <option value="Yes">Sì · a gruppi</option>
@@ -584,6 +749,8 @@
             <option value="3x3">3 × 3 fogli</option>
             <option value="4x4">4 × 4 fogli</option>
           </select>
+        </div>
+
         </div>
 
         <div class="actions">
@@ -616,42 +783,17 @@
         <button role="tab" data-tab="colour" aria-selected="false">Colore</button>
       </div>
 
+      <div class="preset-quick">
+        <input id="wn-preset" list="preset-names" type="text" placeholder="profilo: scrivi il nome" autocomplete="off">
+        <button type="button" data-quick-preset>Richiama</button>
+      </div>
+
       <div class="content">
         <div data-tab-body="layout">
-          <div class="group">
-            <div class="group-title">Formato e orientamento</div>
+          <div class="group key">
+            <div class="group-title">Finitura (predefinita)</div>
             <div class="field">
-              <label for="wn-size">Formato carta</label>
-              <select id="wn-size" data-key="pageSize">
-                <option value="A4">A4</option>
-                <option value="A3">A3</option>
-                <option value="A5">A5</option>
-                <option value="B5">B5</option>
-                <option value="SRA3">SRA3</option>
-                <option value="Letter">Letter</option>
-                <option value="Legal">Legal</option>
-                <option value="Executive">Executive</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="wn-copies">Copie</label>
-              <input id="wn-copies" type="number" min="1" max="99" data-key="copies" value="1">
-            </div>
-          </div>
-
-          <div class="group">
-            <div class="group-title">Stampa fronte/retro</div>
-            <div class="radios">
-              <label><input type="radio" name="wn-duplex" value="None" data-key="duplex"> Solo fronte</label>
-              <label><input type="radio" name="wn-duplex" value="DuplexNoTumble" data-key="duplex"> Fronte/retro, rilegatura lato lungo</label>
-              <label><input type="radio" name="wn-duplex" value="DuplexTumble" data-key="duplex"> Fronte/retro, rilegatura lato corto</label>
-            </div>
-          </div>
-
-          <div class="group">
-            <div class="group-title">Finitura</div>
-            <div class="field">
-              <label for="wn-staple">Fascicola</label>
+              <label for="wn-staple">Fascicola<span class="hint">Attivo di serie; togli la spunta per non fascicolare</span></label>
               <span class="toggle">
                 <input id="wn-staple" type="checkbox" data-key="staple">
                 <span class="track" aria-hidden="true"></span>
@@ -664,6 +806,44 @@
                 <option value="No">No · a fascicoli</option>
               </select>
             </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Formato e orientamento</div>
+            <div class="field key">
+              <label for="wn-size">Formato carta</label>
+              <select id="wn-size" data-key="pageSize">
+                <option value="A4">A4</option>
+                <option value="A3">A3</option>
+                <option value="A5">A5</option>
+                <option value="B5">B5</option>
+                <option value="SRA3">SRA3</option>
+                <option value="Letter">Letter</option>
+                <option value="Legal">Legal</option>
+                <option value="Executive">Executive</option>
+              </select>
+            </div>
+            <div class="field key">
+              <label for="wn-copies">Copie</label>
+              <span class="stepper">
+                <button type="button" data-step="-1" aria-label="Una copia in meno">−</button>
+                <input id="wn-copies" type="number" min="1" max="99" data-key="copies" value="1">
+                <button type="button" data-step="1" aria-label="Una copia in più">+</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="group key">
+            <div class="group-title">Stampa fronte/retro</div>
+            <div class="radios">
+              <label><input type="radio" name="wn-duplex" value="None" data-key="duplex"> Solo fronte</label>
+              <label><input type="radio" name="wn-duplex" value="DuplexNoTumble" data-key="duplex"> Fronte/retro, rilegatura lato lungo</label>
+              <label><input type="radio" name="wn-duplex" value="DuplexTumble" data-key="duplex"> Fronte/retro, rilegatura lato corto</label>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Poster</div>
             <div class="field">
               <label for="wn-poster">Poster</label>
               <select id="wn-poster" data-key="poster">
@@ -678,8 +858,16 @@
 
         <div data-tab-body="paper" hidden>
           <div class="group">
+            <div class="group-title">Selezione cassetto</div>
+            <div class="radios">
+              <label><input type="radio" name="wn-tray" value="Auto" data-key="traySelection"> Automatica</label>
+              <label><input type="radio" name="wn-tray" value="Manual" data-key="traySelection"> Manuale</label>
+            </div>
+          </div>
+
+          <div class="group">
             <div class="group-title">Alimentazione</div>
-            <div class="field">
+            <div class="field key">
               <label for="wn-source">Origine carta</label>
               <select id="wn-source" data-key="source">
                 <option value="Auto">Selezione automatica</option>
@@ -725,7 +913,7 @@
         </div>
 
         <div data-tab-body="colour" hidden>
-          <div class="group">
+          <div class="group key">
             <div class="group-title">Modalità colore</div>
             <div class="radios">
               <label><input type="radio" name="wn-color" value="Color" data-key="colorMode"> Colore</label>
@@ -736,24 +924,20 @@
           <div class="group">
             <div class="group-title">Chiaro scuro</div>
             <div class="field">
-              <label for="wn-bright">Luminosità</label>
-              <select id="wn-bright" data-key="brightness">
-                <option value="1">1 · più chiaro</option>
-                <option value="2">2</option>
-                <option value="3">3 · invariato</option>
-                <option value="4">4</option>
-                <option value="5">5 · più scuro</option>
-              </select>
+              <label for="wn-bright">Luminosità<span class="hint">1 più chiaro, 5 più scuro</span></label>
+              <span class="slider">
+                <input id="wn-bright" type="range" min="1" max="5" step="1" data-key="brightness">
+                <output data-output="brightness">3</output>
+                <button type="button" class="reset" data-reset="brightness">Reset</button>
+              </span>
             </div>
             <div class="field">
-              <label for="wn-contrast">Contrasto</label>
-              <select id="wn-contrast" data-key="contrast">
-                <option value="1">1 · più tenue</option>
-                <option value="2">2</option>
-                <option value="3">3 · invariato</option>
-                <option value="4">4</option>
-                <option value="5">5 · più marcato</option>
-              </select>
+              <label for="wn-contrast">Contrasto<span class="hint">1 più tenue, 5 più marcato</span></label>
+              <span class="slider">
+                <input id="wn-contrast" type="range" min="1" max="5" step="1" data-key="contrast">
+                <output data-output="contrast">3</output>
+                <button type="button" class="reset" data-reset="contrast">Reset</button>
+              </span>
             </div>
             <div class="field">
               <label for="wn-invert">Inverti colori</label>
@@ -782,6 +966,10 @@
               <label for="wn-yellow">Giallo</label>
               <select id="wn-yellow" data-key="densityYellow"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
             </div>
+            <div class="field">
+              <label>Taratura colori<span class="hint">Rimette colore, densità e inversione a metà</span></label>
+              <button type="button" class="reset" data-reset="colour">Ripristina</button>
+            </div>
           </div>
         </div>
 
@@ -797,6 +985,7 @@
       in Windows, e la coda viene creata da <code>windows/Install-SharpMX3060.ps1</code>.
     </p>
   </section>
+  </div>
 
   <!-- ---------------- cosa arriva alla stampante ---------------- -->
   <section class="card">
@@ -870,6 +1059,7 @@
     pageSize: "A4",
     mediaType: "Plain",
     source: "Tray1",
+    traySelection: "Auto",
     duplex: "DuplexNoTumble",
     resolution: "600dpi",
     tonerSave: false,
@@ -881,7 +1071,7 @@
     densityCyan: "3",
     densityMagenta: "3",
     densityYellow: "3",
-    staple: false,
+    staple: true,
     groupCopies: "Yes",
     poster: "Off",
     tray1Type: "Auto",
@@ -974,11 +1164,16 @@
         element.checked = Boolean(value);
       } else if (element.type === "radio") {
         element.checked = element.value === value;
-      } else if (element.type === "number") {
-        element.value = value;
       } else {
         element.value = value;
       }
+    });
+    document.querySelectorAll("[data-output]").forEach(function (element) {
+      element.textContent = state[element.dataset.output];
+    });
+    ["lx-source", "wn-source"].forEach(function (id) {
+      const select = document.getElementById(id);
+      if (select) select.disabled = state.traySelection === "Auto";
     });
     render();
   }
@@ -1093,9 +1288,18 @@
 
   function presetRefresh(selected) {
     const presets = presetLoad();
+    const names = Object.keys(presets).sort();
+    const hints = document.getElementById("preset-names");
+    if (hints) {
+      hints.innerHTML = "";
+      names.forEach(function (name) {
+        const option = document.createElement("option");
+        option.value = name;
+        hints.appendChild(option);
+      });
+    }
     const list = document.getElementById("preset-list");
     list.innerHTML = "";
-    const names = Object.keys(presets).sort();
     if (!names.length) {
       const option = document.createElement("option");
       option.value = "";
@@ -1147,6 +1351,65 @@
     presetStore(presets);
     presetRefresh();
     document.getElementById("preset-cli").textContent = "eliminato " + name;
+  });
+
+  document.querySelectorAll("[data-step]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const step = parseInt(button.dataset.step, 10) || 0;
+      state.copies = Math.min(99, Math.max(1, state.copies + step));
+      sync();
+    });
+  });
+
+  document.querySelectorAll("[data-reset]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const kind = button.dataset.reset;
+      if (kind === "colour") {
+        state.colorMode = "Color";
+        state.brightness = "3";
+        state.contrast = "3";
+        state.invert = false;
+        state.densityBlack = "3";
+        state.densityCyan = "3";
+        state.densityMagenta = "3";
+        state.densityYellow = "3";
+      } else if (kind === "brightness") {
+        state.brightness = "3";
+      } else if (kind === "contrast") {
+        state.contrast = "3";
+      }
+      sync();
+    });
+  });
+
+  document.querySelectorAll('input[type="range"][data-key]').forEach(function (element) {
+    element.addEventListener("input", function () {
+      state[element.dataset.key] = element.value;
+      sync();
+    });
+  });
+
+  function applyPreset(name) {
+    const presets = presetLoad();
+    if (!name || !presets[name]) return false;
+    Object.keys(presets[name]).forEach(function (key) {
+      state[key] = presets[name][key];
+    });
+    sync();
+    presetCli(name, presets[name]);
+    return true;
+  }
+
+  document.querySelectorAll("[data-quick-preset]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const field = button.parentNode.querySelector("input");
+      if (!field) return;
+      if (applyPreset((field.value || "").trim())) {
+        field.value = "";
+      } else {
+        field.focus();
+      }
+    });
   });
 
   presetRefresh();

@@ -180,7 +180,6 @@ def build_pjl(opts, title, copies, enter_language):
         if tray_type in MEDIA_TYPE:
             media = MEDIA_TYPE[tray_type]
     binding = DUPLEX.get(opts.get("Duplex", "None"), None)
-    source = SOURCE.get(opts.get("MediaSource", "Auto"), None)
     res = "1200" if opts.get("Resolution") == "1200dpi" else "600"
 
     lines = [
@@ -189,8 +188,10 @@ def build_pjl(opts, title, copies, enter_language):
         "@PJL SET MEDIATYPE=%s" % media,
         "@PJL SET RESOLUTION=%s" % res,
     ]
-    if source:
-        lines.append("@PJL SET MEDIASOURCE=%s" % source)
+    if opts.get("TraySelection", "Auto") != "Auto":
+        source = SOURCE.get(opts.get("MediaSource", "Auto"), None)
+        if source:
+            lines.append("@PJL SET MEDIASOURCE=%s" % source)
     if binding:
         lines.append("@PJL SET DUPLEX=ON")
         lines.append("@PJL SET BINDING=%s" % binding)
