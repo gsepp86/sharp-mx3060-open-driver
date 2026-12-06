@@ -32,7 +32,7 @@ Both versions are in this repository:
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
-that tarball as a GitHub release (v1.4.0, and again for every push to main
+that tarball as a GitHub release (v1.5.0, and again for every push to main
 with a new version), where both installers above are in one download.
 
 ### Interface preview
@@ -76,8 +76,8 @@ PJL line in `filter/sharp-mx3060-filter`, in the tables at the top of the file.
 When the machine ignores a setting, edit the table — no rebuild needed.
 
 Requirements: CUPS 2.2 or newer, Ghostscript with the `pxlcolor` and `pxlmono`
-devices (`ghostscript` on Debian/Ubuntu and Fedora), and `pdfposter` only if you
-use poster printing.
+devices (`ghostscript` on Debian/Ubuntu and Fedora), `pdfposter` for poster
+printing and `pdfjam` for pages per sheet.
 
 ## Linux: install
 
@@ -190,6 +190,8 @@ type there, or the ones the install script takes (`-Duplex`, `-PaperSize`).
 | PPD option | values | sent as |
 |---|---|---|
 | `PageSize` | A4, A3, A5, B5, SRA3, Letter, Legal, Executive | `@PJL SET PAPER=` + page size in points for Ghostscript |
+| `PagesPerSheet` | 1, 2, 4, 6, 9, 16 | `pdfjam --nup 2x1 … --outfile nup.pdf`, before Ghostscript |
+| `Orientation` | Portrait, Landscape | `@PJL SET ORIENTATION=LANDSCAPE` and a landscape page device |
 | `MediaType` | Plain, Recycled, Letterhead, Preprinted, Prepunched, Bond, Cardstock, Labels, Transparency, Envelope | `@PJL SET MEDIATYPE=` |
 | `MediaSource` | Auto, Tray1–4, Bypass | `@PJL SET MEDIASOURCE=TRAYn` (bypass = `TRAY5`), only with `TraySelection` `Manual` |
 | `TraySelection` | Auto, Manual | `Auto` lets the machine pick the tray by paper size; `Manual` uses `MediaSource` |

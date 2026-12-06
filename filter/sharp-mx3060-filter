@@ -21,6 +21,7 @@ import tempfile
 UEL = b"\x1b%-12345X"
 GS = os.environ.get("SHARP_GS", "gs")
 PDFPOSTER = os.environ.get("SHARP_PDFPOSTER", "pdfposter")
+PDFJAM = os.environ.get("SHARP_PDFJAM", "pdfjam")
 
 # PPD option value -> (PJL media size name, page size in PostScript points)
 PAPER = {
@@ -114,6 +115,15 @@ POSTER = {
     "4x4": "4x4",
 }
 
+# PPD value -> pages per sheet layout understood by pdfjam
+PAGES_PER_SHEET = {
+    "2": "2x1",
+    "4": "2x2",
+    "6": "3x2",
+    "9": "3x3",
+    "16": "4x4",
+}
+
 # PPD MediaSource value -> PPD option holding that tray's paper type
 TRAY_OPTIONS = {
     "Tray1": "Tray1Type",
@@ -205,6 +215,8 @@ def build_pjl(opts, title, copies, enter_language):
             lines.append("@PJL SET %s=%s" % (variable, value))
     if opts.get("Staple") == "True":
         lines.append("@PJL SET STAPLE=ON")
+    if opts.get("Orientation") == "Landscape":
+        lines.append("@PJL SET ORIENTATION=LANDSCAPE")
     if copies > 1:
         lines.append("@PJL SET COPIES=%d" % copies)
     if enter_language:
@@ -263,13 +275,41 @@ def tile_pdf(source, output, tiles):
     return True
 
 
+def layout_pdf(source, output, nup, orientation, is_pdf):
+    """Put several pages on a sheet with pdfjam; failure is not fatal."""
+    if not is_pdf:
+        sys.stderr.write("WARNING: pages per sheet needs a PDF; printed as it "
+                         "is, one page per sheet\n")
+        return False
+    cmd = [PDFJAM, "--nup", nup, "--outfile", output]
+    if orientation == "Landscape":
+        cmd.append("--landscape")
+    cmd.append(source)
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.PIPE, check=True)
+    except FileNotFoundError:
+        sys.stderr.write("WARNING: pages per sheet needs pdfjam; it is not "
+                         "installed, so one page per sheet is printed\n")
+        return False
+    except subprocess.CalledProcessError as error:
+        sys.stderr.write("WARNING: pdfjam failed: %s\n"
+                         % error.stderr.decode("utf-8", "replace").strip())
+        return False
+    return True
+
+
 def render_with_gs(source_path, output_path, opts):
     """Run Ghostscript; raise RuntimeError with its stderr on failure."""
     page = opts.get("PageSize") or "A4"
     width, height = PAPER.get(page, PAPER["A4"])[1]
+    landscape = opts.get("Orientation") == "Landscape"
+    if landscape:
+        width, height = height, width
+    setup = "<</Orientation %d>> setpagedevice" % (1 if landscape else 0)
     dpi = "1200" if opts.get("Resolution") == "1200dpi" else "600"
     device = DEVICE.get(opts.get("ColorMode", "Color"), "pxlcolor")
-    transfer = transfer_code(opts) + " settransfer"
+    transfer = setup + " " + transfer_code(opts) + " settransfer"
 
     cmd = [
         GS, "-q", "-dBATCH", "-dNOPAUSE", "-dSAFER",
@@ -331,6 +371,13 @@ def emit_rendered(stream, head, opts, title, copies):
                 source = tiled
         elif tiles:
             sys.stderr.write("WARNING: poster needs a PDF; printing as it is\n")
+
+        pages = PAGES_PER_SHEET.get(opts.get("PagesPerSheet", "1"))
+        if pages:
+            nup = os.path.join(tmp_dir, "nup.pdf")
+            if layout_pdf(source, nup, pages, opts.get("Orientation"),
+                          body.startswith(b"%PDF")):
+                source = nup
 
         render_with_gs(source, output, opts)
 

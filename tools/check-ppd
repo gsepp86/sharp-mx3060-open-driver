@@ -132,6 +132,18 @@ def main():
         ok = fail("TraySelection offers values the filter does not know: %s"
                   % ", ".join(unexpected))
 
+    unexpected = [v for v in options.get("PagesPerSheet", [])
+                  if v not in {"1", "2", "4", "6", "9", "16"}]
+    if unexpected:
+        ok = fail("PagesPerSheet offers values the filter does not know: %s"
+                  % ", ".join(unexpected))
+
+    unexpected = [v for v in options.get("Orientation", [])
+                  if v not in {"Portrait", "Landscape"}]
+    if unexpected:
+        ok = fail("Orientation offers values the filter does not know: %s"
+                  % ", ".join(unexpected))
+
     booleans = ("Invert", "Staple")
     for option in booleans:
         unexpected = [v for v in options.get(option, []) if v not in {"True", "False"}]

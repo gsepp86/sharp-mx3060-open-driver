@@ -1,15 +1,15 @@
 *PPD-Adobe: "4.3"
 
 *FormatVersion: "4.3"
-*FileVersion: "1.4"
+*FileVersion: "1.5"
 *LanguageEncoding: ISOLatin1
 *LanguageVersion: English
 *PCFileName: "SHMX3060.PPD"
 *Manufacturer: "Sharp"
-*ModelName: "Sharp MX-3060N open PCL6 driver v1.4"
+*ModelName: "Sharp MX-3060N open PCL6 driver v1.5"
 *Product: "(Sharp MX-3060N)"
 *ShortNickName: "Sharp MX-3060N open"
-*NickName: "Sharp MX-3060N open PCL6 driver v1.4"
+*NickName: "Sharp MX-3060N open PCL6 driver v1.5"
 *PSVersion: "(3.0)"
 *LanguageLevel: "3"
 *ColorDevice: True
@@ -58,6 +58,24 @@
 *PageRegion Legal/Legal (8.5x14 in): ""
 *PageRegion Executive/Executive (7.25x10.5 in): ""
 *CloseUI: *PageRegion
+
+*OpenUI *PagesPerSheet/Pages per Sheet: PickOne
+*OrderDependency: 12 AnySetup *PagesPerSheet
+*DefaultPagesPerSheet: 1
+*PagesPerSheet 1/1 page per sheet: ""
+*PagesPerSheet 2/2 pages per sheet: ""
+*PagesPerSheet 4/4 pages per sheet: ""
+*PagesPerSheet 6/6 pages per sheet: ""
+*PagesPerSheet 9/9 pages per sheet: ""
+*PagesPerSheet 16/16 pages per sheet: ""
+*CloseUI: *PagesPerSheet
+
+*OpenUI *Orientation/Page Orientation: PickOne
+*OrderDependency: 13 AnySetup *Orientation
+*DefaultOrientation: Portrait
+*Orientation Portrait/Vertical (portrait): ""
+*Orientation Landscape/Horizontal (landscape): ""
+*CloseUI: *Orientation
 
 *OpenUI *MediaType/Media Type: PickOne
 *OrderDependency: 20 AnySetup *MediaType

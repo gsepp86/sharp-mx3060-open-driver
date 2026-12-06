@@ -246,6 +246,34 @@
   .windows .field.key { background: rgba(0, 103, 192, 0.06); }
   .windows .group.key { background: rgba(0, 103, 192, 0.06); border-radius: 8px; }
 
+  .proof-stage {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 6px;
+  }
+  .proof-sheet {
+    width: 176px;
+    height: 248px;
+    background: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    transition: width 0.15s, height 0.15s;
+  }
+  .proof-sheet.landscape { width: 248px; height: 176px; }
+  .proof-sheet .page {
+    background: #ffffff;
+    border: 1px solid #d5d8dd;
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .proof-sheet .page svg { width: 100%; height: 100%; display: block; }
+
   @media (min-width: 900px) {
     .switch { display: none; }
     .panes { grid-template-columns: 1fr; max-width: 1000px; margin: 0 auto; }
@@ -600,6 +628,26 @@
 
         <div class="fields">
 
+        <div class="field">
+          <label for="lx-nup">Pagine per foglio<span class="hint">Più pagine sulla stessa facciata</span></label>
+          <select id="lx-nup" data-key="pagesPerSheet">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="9">9</option>
+            <option value="16">16</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lx-orient">Orientamento</label>
+          <select id="lx-orient" data-key="orientation">
+            <option value="Portrait">Verticale</option>
+            <option value="Landscape">Orizzontale</option>
+          </select>
+        </div>
+
         <div class="field key">
           <label for="lx-staple">Fascicola<span class="hint">Predefinito: attivo; togli la spunta per non fascicolare</span></label>
           <input id="lx-staple" type="checkbox" data-key="staple">
@@ -713,19 +761,31 @@
 
         <div class="field">
           <label for="lx-black">Densità nero</label>
-          <select id="lx-black" data-key="densityBlack"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+          <span class="slider">
+            <input id="lx-black" type="range" min="1" max="5" step="1" data-key="densityBlack">
+            <output data-output="densityBlack">3</output>
+          </span>
         </div>
         <div class="field">
           <label for="lx-cyan">Densità ciano</label>
-          <select id="lx-cyan" data-key="densityCyan"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+          <span class="slider">
+            <input id="lx-cyan" type="range" min="1" max="5" step="1" data-key="densityCyan">
+            <output data-output="densityCyan">3</output>
+          </span>
         </div>
         <div class="field">
           <label for="lx-magenta">Densità magenta</label>
-          <select id="lx-magenta" data-key="densityMagenta"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+          <span class="slider">
+            <input id="lx-magenta" type="range" min="1" max="5" step="1" data-key="densityMagenta">
+            <output data-output="densityMagenta">3</output>
+          </span>
         </div>
         <div class="field">
           <label for="lx-yellow">Densità giallo</label>
-          <select id="lx-yellow" data-key="densityYellow"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+          <span class="slider">
+            <input id="lx-yellow" type="range" min="1" max="5" step="1" data-key="densityYellow">
+            <output data-output="densityYellow">3</output>
+          </span>
         </div>
 
         <div class="field">
@@ -823,13 +883,31 @@
                 <option value="Executive">Executive</option>
               </select>
             </div>
-            <div class="field key">
+            <div class="field">
               <label for="wn-copies">Copie</label>
               <span class="stepper">
                 <button type="button" data-step="-1" aria-label="Una copia in meno">−</button>
                 <input id="wn-copies" type="number" min="1" max="99" data-key="copies" value="1">
                 <button type="button" data-step="1" aria-label="Una copia in più">+</button>
               </span>
+            </div>
+            <div class="field key">
+              <label for="wn-nup">Pagine per foglio</label>
+              <select id="wn-nup" data-key="pagesPerSheet">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="9">9</option>
+                <option value="16">16</option>
+              </select>
+            </div>
+            <div class="field key">
+              <label for="wn-orient">Orientamento</label>
+              <select id="wn-orient" data-key="orientation">
+                <option value="Portrait">Verticale</option>
+                <option value="Landscape">Orizzontale</option>
+              </select>
             </div>
           </div>
 
@@ -952,19 +1030,31 @@
             <div class="group-title">Densità toner</div>
             <div class="field">
               <label for="wn-black">Nero</label>
-              <select id="wn-black" data-key="densityBlack"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+              <span class="slider">
+                <input id="wn-black" type="range" min="1" max="5" step="1" data-key="densityBlack">
+                <output data-output="densityBlack">3</output>
+              </span>
             </div>
             <div class="field">
               <label for="wn-cyan">Ciano</label>
-              <select id="wn-cyan" data-key="densityCyan"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+              <span class="slider">
+                <input id="wn-cyan" type="range" min="1" max="5" step="1" data-key="densityCyan">
+                <output data-output="densityCyan">3</output>
+              </span>
             </div>
             <div class="field">
               <label for="wn-magenta">Magenta</label>
-              <select id="wn-magenta" data-key="densityMagenta"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+              <span class="slider">
+                <input id="wn-magenta" type="range" min="1" max="5" step="1" data-key="densityMagenta">
+                <output data-output="densityMagenta">3</output>
+              </span>
             </div>
             <div class="field">
               <label for="wn-yellow">Giallo</label>
-              <select id="wn-yellow" data-key="densityYellow"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
+              <span class="slider">
+                <input id="wn-yellow" type="range" min="1" max="5" step="1" data-key="densityYellow">
+                <output data-output="densityYellow">3</output>
+              </span>
             </div>
             <div class="field">
               <label>Taratura colori<span class="hint">Rimette colore, densità e inversione a metà</span></label>
@@ -986,6 +1076,20 @@
     </p>
   </section>
   </div>
+
+  <!-- ---------------- anteprima con la foto di prova ---------------- -->
+  <section class="card proof">
+    <h2>Anteprima con la foto di prova</h2>
+    <div class="proof-stage">
+      <div id="proof-sheet" class="proof-sheet"></div>
+    </div>
+    <p id="proof-caption" class="note"></p>
+    <p class="note">
+      La resa è quella delle scelte fatte sopra: colore o scala di grigi,
+      luminosità, contrasto, inversione, pagine per foglio e orientamento.
+      Il foglio è disegnato, come il resto della pagina.
+    </p>
+  </section>
 
   <!-- ---------------- cosa arriva alla stampante ---------------- -->
   <section class="card">
@@ -1055,6 +1159,8 @@
     ["densityYellow", "DENSITYYELLOW"]
   ];
 
+  const NUP = { 2: "2x1", 4: "2x2", 6: "3x2", 9: "3x3", 16: "4x4" };
+
   const state = {
     pageSize: "A4",
     mediaType: "Plain",
@@ -1074,6 +1180,8 @@
     staple: true,
     groupCopies: "Yes",
     poster: "Off",
+    pagesPerSheet: "1",
+    orientation: "Portrait",
     tray1Type: "Auto",
     tray2Type: "Auto",
     tray3Type: "Auto",
@@ -1114,6 +1222,10 @@
       "@PJL SET RESOLUTION=" + (state.resolution === "1200dpi" ? "1200" : "600")
     ];
 
+    if (state.orientation === "Landscape") {
+      lines.push("@PJL SET ORIENTATION=LANDSCAPE");
+    }
+
     const source = SOURCE[state.source];
     if (source) lines.push("@PJL SET MEDIASOURCE=" + source);
 
@@ -1143,18 +1255,92 @@
 
     const dpi = state.resolution === "1200dpi" ? "1200" : "600";
     const device = DEVICE[state.colorMode] || "pxlcolor";
+    const size = state.orientation === "Landscape"
+      ? [paper[2], paper[1]]
+      : [paper[1], paper[2]];
     let gs = '<span class="cmd">gs -sDEVICE=' + device + " -r" + dpi +
-      " -dDEVICEWIDTHPOINTS=" + paper[1] +
-      " -dDEVICEHEIGHTPOINTS=" + paper[2] + " \\</span>\n" +
+      " -dDEVICEWIDTHPOINTS=" + size[0] +
+      " -dDEVICEHEIGHTPOINTS=" + size[1] + " \\</span>\n" +
       '<span class="cmd">   -dFIXEDMEDIA -dPDFFitPage \\</span>\n' +
       "<span class=\"cmd\">   -c '" + escape(transferCode()) + "' settransfer \\</span>\n" +
       '<span class="cmd">   -sOutputFile=out.pcl documento.pdf</span>';
+
+    let input = "documento.pdf";
+    let before = "";
     if (state.poster !== "Off") {
-      gs = '<span class="cmd">pdfposter -p ' + state.poster +
-        " documento.pdf poster.pdf</span>\n" + gs.replace("documento.pdf", "poster.pdf");
+      before += '<span class="cmd">pdfposter -p ' + state.poster + " " +
+        input + " poster.pdf</span>\n";
+      input = "poster.pdf";
     }
+    const nup = NUP[state.pagesPerSheet];
+    if (nup) {
+      before += '<span class="cmd">pdfjam --nup ' + nup +
+        (state.orientation === "Landscape" ? " --landscape" : "") +
+        " --outfile nup.pdf " + input + "</span>\n";
+      input = "nup.pdf";
+    }
+    gs = before + gs.split("documento.pdf").join(input);
 
     pjlBox.innerHTML = gs + "\n\n" + lines.map(line_html).join("\n");
+  }
+
+  function testChart() {
+    return '<svg viewBox="0 0 120 160" preserveAspectRatio="none">' +
+      '<rect width="120" height="160" fill="#ffffff"/>' +
+      '<rect x="8" y="8" width="15" height="22" fill="#00a0e9"/>' +
+      '<rect x="23" y="8" width="15" height="22" fill="#e6007e"/>' +
+      '<rect x="38" y="8" width="15" height="22" fill="#ffe800"/>' +
+      '<rect x="53" y="8" width="15" height="22" fill="#111111"/>' +
+      '<rect x="68" y="8" width="15" height="22" fill="#e30613"/>' +
+      '<rect x="83" y="8" width="15" height="22" fill="#009640"/>' +
+      '<rect x="98" y="8" width="14" height="22" fill="#004a99"/>' +
+      '<rect x="8" y="34" width="13" height="10" fill="#f2f2f2"/>' +
+      '<rect x="21" y="34" width="13" height="10" fill="#d9d9d9"/>' +
+      '<rect x="34" y="34" width="13" height="10" fill="#bfbfbf"/>' +
+      '<rect x="47" y="34" width="13" height="10" fill="#a6a6a6"/>' +
+      '<rect x="60" y="34" width="13" height="10" fill="#8c8c8c"/>' +
+      '<rect x="73" y="34" width="13" height="10" fill="#737373"/>' +
+      '<rect x="86" y="34" width="13" height="10" fill="#595959"/>' +
+      '<rect x="99" y="34" width="13" height="10" fill="#333333"/>' +
+      '<rect x="8" y="50" width="104" height="58" rx="3" fill="#c8e6f8"/>' +
+      '<circle cx="40" cy="72" r="11" fill="#ffd447"/>' +
+      '<path d="M8 108 L34 78 L52 96 L72 68 L112 108 Z" fill="#3f9a5a"/>' +
+      '<rect x="8" y="116" width="104" height="8" fill="#e30613"/>' +
+      '<rect x="8" y="124" width="104" height="8" fill="#009640"/>' +
+      '<rect x="8" y="132" width="104" height="8" fill="#004a99"/>' +
+      '<text x="8" y="152" font-size="8" fill="#333333">A4 · 600 dpi</text>' +
+      '</svg>';
+  }
+
+  function renderProof() {
+    const sheet = document.getElementById("proof-sheet");
+    if (!sheet) return;
+    const count = parseInt(state.pagesPerSheet, 10) || 1;
+    const columns = count === 1 ? 1 : count <= 2 ? 2 : count <= 4 ? 2
+      : count <= 6 ? 3 : count <= 9 ? 3 : 4;
+    sheet.className = "proof-sheet" +
+      (state.orientation === "Landscape" ? " landscape" : "");
+    sheet.style.gridTemplateColumns = "repeat(" + columns + ", 1fr)";
+    sheet.innerHTML = "";
+    for (let index = 0; index < count; index += 1) {
+      const page = document.createElement("div");
+      page.className = "page";
+      page.innerHTML = testChart();
+      sheet.appendChild(page);
+    }
+    const filters = [];
+    if (state.colorMode === "Grayscale") filters.push("grayscale(1)");
+    filters.push("brightness(" + (1 + BRIGHTNESS[state.brightness]) + ")");
+    filters.push("contrast(" + CONTRAST[state.contrast] + ")");
+    if (state.invert) filters.push("invert(1)");
+    sheet.style.filter = filters.join(" ");
+    document.getElementById("proof-caption").textContent =
+      state.pageSize + " · " +
+      (count === 1 ? "1 pagina per foglio" : count + " pagine per foglio") +
+      " · " + (state.orientation === "Landscape" ? "orizzontale" : "verticale") +
+      " · " + (state.colorMode === "Grayscale" ? "scala di grigi" : "colore") +
+      " · luminosità " + state.brightness + ", contrasto " + state.contrast +
+      (state.invert ? ", invertito" : "");
   }
 
   function sync() {
@@ -1176,6 +1362,7 @@
       if (select) select.disabled = state.traySelection === "Auto";
     });
     render();
+    renderProof();
   }
 
   const PRESETS_KEY = "sharp-mx3060-presets";
