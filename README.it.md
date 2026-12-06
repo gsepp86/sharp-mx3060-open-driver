@@ -42,7 +42,7 @@ e testo.
 
 Su GitHub, *Code → Download ZIP* le prende entrambe senza git; `make dist`
 costruisce `sharp-mx3060-open-driver-<versione>.tar.gz`. Il job `release`
-pubblica quell'archivio come release GitHub (v1.7.0, e di nuovo a ogni push su
+pubblica quell'archivio come release GitHub (v1.8.0, e di nuovo a ogni push su
 main con una versione nuova): i due installer sono in un solo download.
 
 ### Anteprima dell'interfaccia
@@ -65,9 +65,14 @@ Ghostscript che il filtro usa. Si apre con **Run**; è una pagina, non il driver
   <img src="docs/screenshot-proof.svg" width="520" alt="Anteprima con la foto di prova: colore, scala di grigi, invertito e pagine per foglio">
 </p>
 
-Le immagini sono le stesse finestre e lo stesso foglio disegnati in SVG da
-`index.html`, che le rende in un browser; per uno screenshot serve la pagina aperta
-con **Run**.
+<p align="center">
+  <img src="docs/screenshot-app-linux.svg" width="330" alt="tools/sharpwindow: impostazioni a sinistra, il foglio di prova a destra">
+  <img src="docs/screenshot-app-windows.svg" width="330" alt="SharpPrint: impostazioni a sinistra, il foglio di prova a destra">
+</p>
+
+Le immagini sono le stesse finestre, lo stesso foglio di prova e le finestre delle
+app disegnati in SVG da `index.html`, `tools/sharpwindow` e
+`windows/SharpPrint.ps1`.
 
 ## Come funziona
 

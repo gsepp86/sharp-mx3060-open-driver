@@ -41,7 +41,7 @@ nothing more for PCL and text.
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
-that tarball as a GitHub release (v1.7.0, and again for every push to main
+that tarball as a GitHub release (v1.8.0, and again for every push to main
 with a new version), where both installers above are in one download.
 
 ### Interface preview
@@ -64,9 +64,14 @@ argument the filter uses. Open it with **Run**; it is a page, not the driver.
   <img src="docs/screenshot-proof.svg" width="520" alt="Proof preview: the test chart with colour, grayscale, invert and pages per sheet">
 </p>
 
-The pictures are the same dialogs and proof sheet drawn as SVG from
-`index.html`, which renders them in a browser; a capture needs the page open in
-**Run**.
+<p align="center">
+  <img src="docs/screenshot-app-linux.svg" width="330" alt="tools/sharpwindow: settings on the left, the proof sheet on the right">
+  <img src="docs/screenshot-app-windows.svg" width="330" alt="SharpPrint: settings on the left, the proof sheet on the right">
+</p>
+
+The pictures are the same dialogs, proof sheet and app windows drawn as SVG from
+`index.html`, `tools/sharpwindow` and `windows/SharpPrint.ps1`; a capture needs
+them open in **Run** or on Windows.
 
 ## How it works
 
