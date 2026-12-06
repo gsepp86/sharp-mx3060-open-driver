@@ -191,6 +191,26 @@ resta per la coda semplice col driver PCL6 di Microsoft e le sue opzioni standar
 Le due finestre salvano i profili in `~/.config/sharp-mx3060` (Linux) o accanto
 allo script (Windows), con le stesse chiavi di `presets/`.
 
+### La finestra nella lista applicazioni
+
+```sh
+sh scripts/install-window.sh
+```
+
+Copia `tools/sharpwindow` in `~/.local/share/sharp-mx3060`, scrive
+`~/.local/share/applications/sharpprint.desktop` con quel percorso in `Exec=` e
+aggiorna il database delle applicazioni, così *SharpPrint* compare nella lista
+(`gtk-launch sharpprint` la avvia dal terminale). A mano è lo stesso: copi i due
+file mettendo al posto di `@DIR@` la cartella dello script.
+
+```sh
+mkdir -p ~/.local/share/sharp-mx3060 ~/.local/share/applications
+install -m 0755 tools/sharpwindow ~/.local/share/sharp-mx3060/sharpwindow
+sed "s|@DIR@|$HOME/.local/share/sharp-mx3060|g" tools/sharpwindow.desktop \
+    > ~/.local/share/applications/sharpprint.desktop
+update-desktop-database ~/.local/share/applications
+```
+
 ## Profili salvati
 
 Un profilo è un insieme di opzioni del PPD tenuto in JSON, salvato una volta e

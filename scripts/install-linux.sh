@@ -71,6 +71,8 @@ Done. Queue "$NAME" is ready.
   Printer status:     python3 $ROOT/tools/sharpctl status --host $HOST
   Toner levels:       python3 $ROOT/tools/sharpctl supplies --host $HOST
   Change a default:   python3 $ROOT/tools/sharpctl default DUPLEX=ON --host $HOST
+  The window:         python3 $ROOT/tools/sharpwindow
+  In the app list:    sh $ROOT/scripts/install-window.sh
 
 If a job stops with "filter failed", read /var/log/cups/error_log: the filter
 prints the reason there.

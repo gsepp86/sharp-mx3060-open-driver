@@ -2,6 +2,8 @@
 Type=Application
 Name=SharpPrint
 Comment=Print on the Sharp MX-3060N with a live proof
-Exec=sh -c 'exec python3 "$(dirname "$(readlink -f "$0")")/sharpwindow"'
+Exec=@DIR@/sharpwindow
+Icon=printer
 Terminal=false
+StartupNotify=true
 Categories=Office;

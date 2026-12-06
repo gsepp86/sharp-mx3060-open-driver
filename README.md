@@ -191,6 +191,26 @@ Microsoft's PCL6 class driver and its standard options.
 Both windows save presets in `~/.config/sharp-mx3060` (Linux) or next to the
 script (Windows), with the same keys as `presets/`.
 
+### The window in the applications list
+
+```sh
+sh scripts/install-window.sh
+```
+
+It copies `tools/sharpwindow` to `~/.local/share/sharp-mx3060`, writes
+`~/.local/share/applications/sharpprint.desktop` with that path in `Exec=` and
+refreshes the desktop database, so *SharpPrint* appears in the applications list
+(`gtk-launch sharpprint` starts it from a terminal). By hand, the same is a copy of
+both files, with `@DIR@` replaced by the folder the script lives in:
+
+```sh
+mkdir -p ~/.local/share/sharp-mx3060 ~/.local/share/applications
+install -m 0755 tools/sharpwindow ~/.local/share/sharp-mx3060/sharpwindow
+sed "s|@DIR@|$HOME/.local/share/sharp-mx3060|g" tools/sharpwindow.desktop \
+    > ~/.local/share/applications/sharpprint.desktop
+update-desktop-database ~/.local/share/applications
+```
+
 ## Saved presets
 
 A preset is a set of PPD options kept as JSON, saved once and applied to a queue
