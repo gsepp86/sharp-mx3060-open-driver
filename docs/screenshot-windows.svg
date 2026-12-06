@@ -92,24 +92,29 @@
 
   <rect x="386" y="456" width="344" height="72" rx="8" fill="#ffffff" stroke="#e3e3e3"/>
   <text x="400" y="478" font-size="10" font-weight="600" fill="#5c5c5c">DENSITÀ TONER</text>
-  <text x="400" y="502" font-size="10.5" fill="#1b1b1b">Nero</text>
-  <rect x="576" y="488" width="56" height="22" rx="5" fill="#fbfbfb" stroke="#d0d0d0"/>
-  <text x="586" y="503" font-size="10" fill="#1b1b1b">3</text>
-  <text x="646" y="502" font-size="10.5" fill="#1b1b1b">Ciano</text>
-  <rect x="686" y="488" width="30" height="22" rx="5" fill="#fbfbfb" stroke="#d0d0d0"/>
-  <text x="696" y="503" font-size="10" fill="#1b1b1b">3</text>
-  <text x="400" y="520" font-size="9.5" fill="#6f6f6f">Magenta e giallo sono nella stessa scheda.</text>
+  <text x="400" y="496" font-size="10.5" fill="#1b1b1b">Nero</text>
+  <rect x="540" y="490" width="100" height="5" rx="2.5" fill="#d9d9d9"/>
+  <rect x="540" y="490" width="50" height="5" rx="2.5" fill="#0067c0"/>
+  <circle cx="590" cy="492.5" r="6" fill="#ffffff" stroke="#0067c0" stroke-width="1.5"/>
+  <text x="650" y="497" font-size="10" fill="#1b1b1b">3</text>
+  <text x="400" y="522" font-size="10.5" fill="#1b1b1b">Magenta</text>
+  <rect x="540" y="516" width="100" height="5" rx="2.5" fill="#d9d9d9"/>
+  <rect x="540" y="516" width="50" height="5" rx="2.5" fill="#0067c0"/>
+  <circle cx="590" cy="518.5" r="6" fill="#ffffff" stroke="#0067c0" stroke-width="1.5"/>
+  <text x="650" y="523" font-size="10" fill="#1b1b1b">3</text>
+  <text x="400" y="548" font-size="9.5" fill="#6f6f6f">Ciano e giallo hanno lo stesso cursore;</text>
+  <text x="400" y="561" font-size="9.5" fill="#6f6f6f">quattro cursori in tutto.</text>
 
-  <rect x="386" y="536" width="344" height="44" rx="8" fill="rgba(0,103,192,0.07)"/>
-  <text x="400" y="561" font-size="10.5" font-weight="600" fill="#1b1b1b">Taratura colori</text>
-  <rect x="606" y="544" width="112" height="26" rx="6" fill="#fbfbfb" stroke="#d0d0d0"/>
-  <text x="662" y="561" font-size="10" font-weight="600" fill="#1b1b1b" text-anchor="middle">Ripristina</text>
+  <rect x="386" y="576" width="344" height="44" rx="8" fill="rgba(0,103,192,0.07)"/>
+  <text x="400" y="601" font-size="10.5" font-weight="600" fill="#1b1b1b">Taratura colori</text>
+  <rect x="606" y="584" width="112" height="26" rx="6" fill="#fbfbfb" stroke="#d0d0d0"/>
+  <text x="662" y="601" font-size="10" font-weight="600" fill="#1b1b1b" text-anchor="middle">Ripristina</text>
 
-  <rect x="566" y="596" width="76" height="26" rx="5" fill="#fbfbfb" stroke="#d0d0d0"/>
-  <text x="604" y="613" font-size="10.5" font-weight="600" fill="#1b1b1b" text-anchor="middle">Annulla</text>
-  <rect x="652" y="596" width="72" height="26" rx="5" fill="#0067c0"/>
-  <text x="688" y="613" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">OK</text>
+  <rect x="566" y="636" width="76" height="26" rx="5" fill="#fbfbfb" stroke="#d0d0d0"/>
+  <text x="604" y="653" font-size="10.5" font-weight="600" fill="#1b1b1b" text-anchor="middle">Annulla</text>
+  <rect x="652" y="636" width="72" height="26" rx="5" fill="#0067c0"/>
+  <text x="688" y="653" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">OK</text>
 
-  <text x="20" y="666" font-size="10" fill="#8b949e">Su Windows non c'è un PPD: le stesse voci sono nel driver PCL6 e la coda</text>
-  <text x="20" y="682" font-size="10" fill="#8b949e">viene creata da windows/Install-SharpMX3060.ps1.</text>
+  <text x="20" y="696" font-size="10" fill="#8b949e">Su Windows non c'è un PPD: le stesse voci sono nel driver PCL6 e la coda</text>
+  <text x="20" y="712" font-size="10" fill="#8b949e">viene creata da windows/Install-SharpMX3060.ps1.</text>
 </svg>

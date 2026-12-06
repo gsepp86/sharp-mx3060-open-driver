@@ -1,4 +1,4 @@
-VERSION  ?= 1.5.0
+VERSION  ?= 1.6.0
 PREFIX   ?= /usr/local
 CUPS_FILTER_DIR ?= /usr/lib/cups/filter
 NAME      = sharp-mx3060-open-driver-$(VERSION)

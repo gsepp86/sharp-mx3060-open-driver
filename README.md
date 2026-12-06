@@ -32,7 +32,7 @@ Both versions are in this repository:
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
-that tarball as a GitHub release (v1.5.0, and again for every push to main
+that tarball as a GitHub release (v1.6.0, and again for every push to main
 with a new version), where both installers above are in one download.
 
 ### Interface preview
@@ -51,8 +51,13 @@ argument the filter uses. Open it with **Run**; it is a page, not the driver.
   <img src="docs/screenshot-console.svg" width="360" alt="Saved presets and the PJL header the filter sends">
 </p>
 
-The pictures are the same dialogs drawn as SVG from `index.html`, which renders
-them in a browser; a capture needs the page open in **Run**.
+<p align="center">
+  <img src="docs/screenshot-proof.svg" width="520" alt="Proof preview: the test chart with colour, grayscale, invert and pages per sheet">
+</p>
+
+The pictures are the same dialogs and proof sheet drawn as SVG from
+`index.html`, which renders them in a browser; a capture needs the page open in
+**Run**.
 
 ## How it works
 

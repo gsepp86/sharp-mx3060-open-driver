@@ -33,7 +33,7 @@ Le due versioni sono in questa repo:
 
 Su GitHub, *Code → Download ZIP* le prende entrambe senza git; `make dist`
 costruisce `sharp-mx3060-open-driver-<versione>.tar.gz`. Il job `release`
-pubblica quell'archivio come release GitHub (v1.5.0, e di nuovo a ogni push su
+pubblica quell'archivio come release GitHub (v1.6.0, e di nuovo a ogni push su
 main con una versione nuova): i due installer sono in un solo download.
 
 ### Anteprima dell'interfaccia
@@ -52,8 +52,13 @@ Ghostscript che il filtro usa. Si apre con **Run**; è una pagina, non il driver
   <img src="docs/screenshot-console.svg" width="360" alt="Profili preimpostati e l'intestazione PJL che il filtro invia">
 </p>
 
-Le immagini sono le stesse finestre disegnate in SVG da `index.html`, che le rende
-in un browser; per uno screenshot serve la pagina aperta con **Run**.
+<p align="center">
+  <img src="docs/screenshot-proof.svg" width="520" alt="Anteprima con la foto di prova: colore, scala di grigi, invertito e pagine per foglio">
+</p>
+
+Le immagini sono le stesse finestre e lo stesso foglio disegnati in SVG da
+`index.html`, che le rende in un browser; per uno screenshot serve la pagina aperta
+con **Run**.
 
 ## Come funziona
 
