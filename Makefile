@@ -2,7 +2,7 @@ VERSION  ?= 1.2.0
 PREFIX   ?= /usr/local
 CUPS_FILTER_DIR ?= /usr/lib/cups/filter
 NAME      = sharp-mx3060-open-driver-$(VERSION)
-FILES     = README.md LICENSE Makefile ppd filter presets scripts windows tools
+FILES     = README.md README.it.md LICENSE Makefile ppd filter presets scripts windows tools
 
 .PHONY: all help install uninstall dist lint clean
 
@@ -14,7 +14,11 @@ help:
 	@echo "  make uninstall         remove the CUPS filter"
 	@echo "  make dist              build $(NAME).tar.gz"
 	@echo "  make lint              check the PPD and the Python syntax"
+	@echo "  make print-version     print the version"
 	@echo "  make clean             remove build output"
+
+print-version:
+	@echo $(VERSION)
 
 install:
 	install -m 0755 filter/sharp-mx3060-filter $(CUPS_FILTER_DIR)/sharp-mx3060-filter

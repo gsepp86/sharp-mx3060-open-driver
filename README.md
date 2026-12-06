@@ -1,6 +1,8 @@
 # Sharp MX-3060N open driver
 
-An open-source printing driver for the **Sharp MX-3060N** monochrome MFP: a
+English · [Italiano](README.it.md)
+
+An open-source printing driver for the **Sharp MX-3060N** colour MFP: a
 hand-written PPD with the machine's real options, a small CUPS filter, and a CLI
 for status, toner and machine defaults — without Sharp's driver package.
 
@@ -29,8 +31,9 @@ Both versions are in this repository:
 - **Windows**: `windows/Install-SharpMX3060.ps1` — run it as Administrator.
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
-`sharp-mx3060-open-driver-<version>.tar.gz` (the `package` workflow also
-attaches one to every run).
+`sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
+that tarball as a GitHub release (v1.2.0, and again for every push to main
+with a new version), where both installers above are in one download.
 
 ### Interface preview
 

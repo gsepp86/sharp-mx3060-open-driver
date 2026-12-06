@@ -3,6 +3,14 @@ name: build
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, without the leading v (empty = Makefile)"
+        default: ""
+
+permissions:
+  contents: write
 
 jobs:
   lint:
@@ -24,3 +32,55 @@ jobs:
         with:
           name: sharp-mx3060-open-driver
           path: "*.tar.gz"
+
+  release:
+    needs: [lint, package]
+    if: >
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the tarball
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            make dist VERSION="$VERSION"
+          else
+            make dist
+            VERSION=$(make -s print-version)
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="sharp-mx3060-open-driver-$VERSION.tar.gz"
+          notes=$(cat <<'EOF'
+          Linux:
+
+              sh scripts/install-linux.sh --host <printer>
+
+          Windows (PowerShell as Administrator):
+
+              .\windows\Install-SharpMX3060.ps1 -Address <printer>
+
+          README.md and README.it.md describe the settings, presets and limits;
+          STATUS.md lists what still needs a first test on the machine.
+          EOF
+          )
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$asset" --clobber
+          else
+            gh release create "v$VERSION" "$asset" \
+              --title "Sharp MX-3060N open driver $VERSION" \
+              --notes "$notes"
+          fi
+
+      - name: Show the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "v$VERSION"
