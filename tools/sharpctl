@@ -356,7 +356,8 @@ def preset_command(args):
             options = preset_read(entry) or {}
             print("%-16s %s" % (entry, " ".join(
                 "%s=%s" % item for item in sorted(options.items()))))
-        return 0    if not name:
+        return 0
+    if not name:
         print("error: preset %s needs a name, e.g. sharpctl preset save foto "
               "--option PageSize=A4" % action)
         return 2
