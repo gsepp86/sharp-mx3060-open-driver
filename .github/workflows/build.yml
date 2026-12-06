@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check the Python syntax
-        run: python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd
+        run: python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd tools/sharpwindow
       - name: Check the PPD against the filter
         run: python3 tools/check-ppd
 

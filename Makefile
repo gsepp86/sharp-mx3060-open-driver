@@ -1,4 +1,4 @@
-VERSION  ?= 1.6.0
+VERSION  ?= 1.7.0
 PREFIX   ?= /usr/local
 CUPS_FILTER_DIR ?= /usr/lib/cups/filter
 NAME      = sharp-mx3060-open-driver-$(VERSION)
@@ -34,7 +34,7 @@ dist:
 
 lint:
 	@python3 tools/check-ppd
-	@python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd
+	@python3 -m py_compile filter/sharp-mx3060-filter tools/sharpctl tools/check-ppd tools/sharpwindow
 	@echo "python syntax ok"
 	@rm -rf filter/__pycache__ tools/__pycache__
 

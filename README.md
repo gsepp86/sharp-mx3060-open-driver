@@ -8,14 +8,16 @@ for status, toner and machine defaults — without Sharp's driver package.
 
 | | Linux (CUPS) | Windows |
 |---|---|---|
-| Printing | PPD + filter in this repo | inbox Microsoft PCL6 class driver + install script |
-| Paper, tray, duplex, resolution, toner save | PPD options → PJL | printer preferences of the class driver |
-| Colour, light/dark, contrast, invert | PPD options → Ghostscript | printer preferences of the class driver |
-| Toner densities, staple, group copies | PPD options → PJL | printer preferences of the class driver |
-| Paper type for each tray and the bypass | PPD options → PJL | printer preferences of the class driver |
-| Poster printing | PPD option → `pdfposter` | poster in the class driver |
-| Saved presets | `presets/` + `sharpctl preset` | printer preferences, or `sharpctl` |
-| Toner and printer status | `sharpctl` (PJL + SNMP) | `sharpctl` |
+| Printing | PPD + filter in this repo | `windows/SharpPrint.ps1` (own PJL + PCL path) |
+| Our window with a live proof | `tools/sharpwindow` | `windows/SharpPrint.ps1` |
+| Standard options only, via the inbox class driver | — | `windows/Install-SharpMX3060.ps1` |
+| Paper, tray, duplex, resolution, toner save | PPD options → PJL | window of the app |
+| Colour, light/dark, contrast, invert | PPD options → Ghostscript | window of the app, via Ghostscript |
+| Toner densities, staple, group copies | PPD options → PJL | window of the app |
+| Paper type for each tray and the bypass | PPD options → PJL | window of the app |
+| Poster printing | PPD option → `pdfposter` | not in the app yet (prints one page per sheet) |
+| Saved presets | `presets/` + `sharpctl preset` + the window | *Salva profilo* / *Richiama*, the same JSON |
+| Toner and printer status | `sharpctl` (PJL + SNMP) | *Stato* in the app |
 | Scanning, fax, address book | not supported | not supported |
 
 The printing path is complete. Scanning, fax, Sharpdesk and the counter/login
@@ -26,13 +28,20 @@ them for this family, and they would need per-model reverse engineering.
 
 Both versions are in this repository:
 
-- **Linux**: `filter/`, `ppd/`, `scripts/` — install with
-  `sh scripts/install-linux.sh --host <printer>`.
-- **Windows**: `windows/Install-SharpMX3060.ps1` — run it as Administrator.
+- **Linux**: `filter/`, `ppd/`, `scripts/`, `tools/sharpwindow` — install with
+  `sh scripts/install-linux.sh --host <printer>`, then run the window with
+  `python3 tools/sharpwindow`.
+- **Windows**: `windows/SharpPrint.ps1` (the app, needs Ghostscript for PDF) or
+  `windows/Install-SharpMX3060.ps1` for the queue only; both as Administrator.
+
+`tools/sharpwindow` needs `python3-tk` (`sudo apt install python3-tk`) and CUPS
+with the queue from the install script; `windows/SharpPrint.ps1` needs Ghostscript
+for Windows (`winget install Ghostscript.Ghostscript`) for PDF and PostScript, and
+nothing more for PCL and text.
 
 On GitHub, *Code → Download ZIP* gets both without git; `make dist` builds
 `sharp-mx3060-open-driver-<version>.tar.gz`. The `release` job publishes
-that tarball as a GitHub release (v1.6.0, and again for every push to main
+that tarball as a GitHub release (v1.7.0, and again for every push to main
 with a new version), where both installers above are in one download.
 
 ### Interface preview
@@ -157,6 +166,25 @@ the tool prints what it got instead of guessing.
 `pjl` is the probe to use when a setting does not stick: it sends exactly the
 line you give and shows the answer, so a rejected command is visible as an error
 instead of being silently ignored.
+
+## The window with a live proof
+
+`tools/sharpwindow` is the window on Linux: it shows every option, keeps the sheet
+on the right up to date while a control moves, and prints through CUPS with those
+settings (`lp -d <queue> -o PageSize=A4 … file.pdf`), so the PPD and the filter do
+the work. Run it with `python3 tools/sharpwindow`; the queue and the printer
+address are in the window. Its *Salva profilo* and *Richiama* read
+the same JSON files as `sharpctl preset`, and *Stato* asks the printer over PJL.
+
+`windows/SharpPrint.ps1` is the app on Windows: same window and proof, but it owns
+the job — PDF/PostScript through Ghostscript `pxlcolor`/`pxlmono`, a PJL header,
+and TCP 9100 — so the colour, density, staple and tray settings work without
+Sharp's driver. Pages per sheet and poster print one page per sheet for now, with a
+warning. `windows/Install-SharpMX3060.ps1` remains for the plain queue with
+Microsoft's PCL6 class driver and its standard options.
+
+Both windows save presets in `~/.config/sharp-mx3060` (Linux) or next to the
+script (Windows), with the same keys as `presets/`.
 
 ## Saved presets
 

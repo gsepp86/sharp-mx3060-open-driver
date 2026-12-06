@@ -20,6 +20,10 @@ print, not as a job for the office.
 - The PPD and the CUPS queue: the PPD is checked by `tools/check-ppd` in CI
   against the filter tables, and the filter is plain Python 3 with the standard
   library only.
+- `tools/sharpwindow` and `windows/SharpPrint.ps1` are not run on a machine yet:
+  they were written against the same PJL lines and Ghostscript arguments as the
+  filter, and only their Python half is compiled in CI. Try one page first through
+  the window, then a PDF, then a page with colour and one with a density moved.
 
 ## What needs a first test on the machine
 

@@ -1,0 +1,511 @@
+#!/usr/bin/env python3
+"""sharpwindow - the print window for the Sharp MX-3060N, with a live proof.
+
+The window shows the same settings as the PPD, keeps the sheet on the right up to
+date while a control moves (colour, light/dark, contrast, invert, densities, pages
+per sheet, orientation) and prints through CUPS with those settings:
+
+    lp -d <queue> -o PageSize=A4 -o Duplex=DuplexNoTumble ... file.pdf
+
+So CUPS still does the queue and the filter, and this window is a front end for
+the options — on a phone-sized screen a real dialog, not the system one.
+
+Presets are the same JSON files sharpctl writes, in ~/.config/sharp-mx3060, so a
+profile saved there can be recalled from here and the other way round.
+
+Needs python3-tk (Debian/Ubuntu: sudo apt install python3-tk) and the queue from
+scripts/install-linux.sh.  Nothing here is Sharp code or firmware.
+"""
+
+import json
+import os
+import socket
+import subprocess
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
+PRESET_DIR = os.environ.get(
+    "SHARP_PRESETS",
+    os.path.join(os.path.expanduser("~"), ".config", "sharp-mx3060"))
+
+PAPER = {
+    "A4": (595, 842), "A3": (842, 1191), "A5": (420, 595),
+    "B5": (499, 709), "SRA3": (907, 1276), "Letter": (612, 792),
+    "Legal": (612, 1008), "Executive": (522, 756),
+}
+MEDIA = ["Plain", "Recycled", "Letterhead", "Preprinted", "Prepunched",
+         "Bond", "Cardstock", "Labels", "Transparency", "Envelope"]
+SOURCES = ["Auto", "Tray1", "Tray2", "Tray3", "Tray4", "Bypass"]
+TRAY_KEYS = [("tray1Type", "Cassetto 1"), ("tray2Type", "Cassetto 2"),
+             ("tray3Type", "Cassetto 3"), ("tray4Type", "Cassetto 4"),
+             ("bypassType", "Multiuso")]
+TRAY_OPTION = {"Tray1": "Tray1Type", "Tray2": "Tray2Type",
+               "Tray3": "Tray3Type", "Tray4": "Tray4Type",
+               "Bypass": "BypassType"}
+DUPLEX = {"Solo fronte": "None", "Lato lungo": "DuplexNoTumble",
+          "Lato corto": "DuplexTumble"}
+COLOUR_NAMES = {"Colore": "Color", "Scala di grigi": "Grayscale"}
+BRIGHTNESS = {"1": -0.20, "2": -0.10, "3": 0.0, "4": 0.10, "5": 0.20}
+CONTRAST = {"1": 0.60, "2": 0.80, "3": 1.0, "4": 1.20, "5": 1.40}
+TYPES = ["Auto"] + MEDIA
+
+
+def hex_colour(red, green, blue, state):
+    values = [red, green, blue]
+    if state["colourMode"] == "Grayscale":
+        grey = 0.299 * red + 0.587 * green + 0.114 * blue
+        values = [grey, grey, grey]
+    factor = CONTRAST[state["contrast"]]
+    offset = BRIGHTNESS[state["brightness"]]
+    for index, value in enumerate(values):
+        value = (value - 0.5) * factor + 0.5 + offset
+        if state["invert"]:
+            value = 1 - value
+        value = min(1.0, max(0.0, value))
+        values[index] = int(round(value * 255))
+    return "#%02x%02x%02x" % tuple(values)
+
+
+def status_text(host, timeout=4.0):
+    if not host:
+        return "Manca l'indirizzo della stampante."
+    payload = b"\x1b%-12345X@PJL INFO STATUS\r\n\x1b%-12345X"
+    try:
+        with socket.create_connection((host, 9100), timeout=timeout) as link:
+            link.sendall(payload)
+            link.settimeout(1.5)
+            chunks = []
+            while True:
+                try:
+                    data = link.recv(4096)
+                except socket.timeout:
+                    break
+                if not data:
+                    break
+                chunks.append(data)
+    except OSError as error:
+        return "Nessuna risposta: %s" % error
+    text = b"".join(chunks).decode("utf-8", "replace").replace("\x0c", "")
+    return text.strip() or "Nessuna risposta."
+
+
+def preset_path(name):
+    return os.path.join(PRESET_DIR, name + ".json")
+
+
+def preset_names():
+    if not os.path.isdir(PRESET_DIR):
+        return []
+    return sorted(entry[:-5] for entry in os.listdir(PRESET_DIR)
+                  if entry.endswith(".json"))
+
+
+class Window:
+    def __init__(self, root):
+        self.root = root
+        self.state = {
+            "pageSize": "A4", "mediaType": "Plain", "source": "Tray1",
+            "duplex": "DuplexNoTumble", "resolution": "600dpi",
+            "colourMode": "Color", "brightness": "3", "contrast": "3",
+            "invert": False, "tray1Type": "Auto", "tray2Type": "Auto",
+            "tray3Type": "Auto", "tray4Type": "Auto", "bypassType": "Auto",
+            "staple": True, "groupCopies": "Yes", "poster": "Off",
+            "pagesPerSheet": "1", "orientation": "Portrait", "copies": 1,
+        }
+        self.vars = {}
+        self.queue = tk.StringVar(value="Sharp-MX-3060N")
+        self.host = tk.StringVar(value="192.168.1.50")
+        self.preset = tk.StringVar()
+        self.preset_name = tk.StringVar()
+        self.status = tk.StringVar(value="")
+
+        root.title("SharpPrint — Sharp MX-3060N")
+        root.geometry("1000x700")
+        root.configure(bg="#101418")
+        self.build()
+        self.sync()
+        self.refresh_presets()
+
+    # --- costruzione della finestra -----------------------------------
+
+    def build(self):
+        left = tk.Frame(self.root, bg="#101418")
+        left.pack(side="left", fill="y", padx=14, pady=12)
+        right = tk.Frame(self.root, bg="#101418")
+        right.pack(side="left", fill="both", expand=True, padx=(0, 14), pady=12)
+
+        self.canvas = tk.Canvas(right, width=340, height=440, bg="#161b22",
+                                highlightthickness=1,
+                                highlightbackground="#262d38")
+        self.canvas.pack(pady=(36, 10))
+        self.caption = tk.Label(right, text="", bg="#101418", fg="#8b98a6",
+                                justify="left", wraplength=420)
+        self.caption.pack(anchor="w", pady=(0, 10))
+
+        row = tk.Frame(right, bg="#101418")
+        row.pack(anchor="w", pady=4)
+        tk.Entry(row, textvariable=self.host, width=18, bg="#161b22",
+                 fg="#e6edf3", insertbackground="#e6edf3",
+                 relief="flat").pack(side="left")
+        tk.Button(row, text="Stato", command=self.show_status,
+                  bg="#21262d", fg="#e6edf3", relief="flat").pack(
+            side="left", padx=6)
+        tk.Label(right, textvariable=self.status, bg="#101418", fg="#7ee787",
+                 justify="left", wraplength=420).pack(anchor="w", pady=(2, 8))
+
+        tk.Entry(right, textvariable=self.queue, width=20, bg="#161b22",
+                 fg="#e6edf3", insertbackground="#e6edf3",
+                 relief="flat").pack(anchor="w", pady=(0, 4))
+        tk.Button(right, text="Stampa un file…", command=self.print_file,
+                  bg="#2f81f7", fg="#ffffff", relief="flat",
+                  height=2).pack(anchor="w", pady=(0, 8))
+
+        preset_row = tk.Frame(right, bg="#101418")
+        preset_row.pack(anchor="w", pady=(6, 2))
+        self.preset_box = ttk.Combobox(preset_row, textvariable=self.preset,
+                                       values=[], width=18, state="readonly")
+        self.preset_box.pack(side="left")
+        for text, command in (("Richiama", self.recall), ("Elimina", self.delete)):
+            tk.Button(preset_row, text=text, command=command, bg="#21262d",
+                      fg="#e6edf3", relief="flat").pack(side="left", padx=6)
+
+        save_row = tk.Frame(right, bg="#101418")
+        save_row.pack(anchor="w", pady=(0, 6))
+        tk.Entry(save_row, textvariable=self.preset_name, width=18,
+                 bg="#161b22", fg="#e6edf3", insertbackground="#e6edf3",
+                 relief="flat").pack(side="left")
+        tk.Button(save_row, text="Salva profilo", command=self.save,
+                  bg="#21262d", fg="#e6edf3", relief="flat").pack(
+            side="left", padx=6)
+
+        data = tk.Label(left, text="Dati alla stampante", bg="#101418",
+                        fg="#8b98a6", anchor="w")
+        data.pack(anchor="w", pady=(0, 6))
+        self.data = tk.Text(left, width=52, height=14, bg="#0b0f14",
+                            fg="#c9d1d9", insertbackground="#c9d1d9",
+                            relief="flat", wrap="word")
+        self.data.pack(anchor="w")
+
+        self.combo(left, "Formato carta", "pageSize", list(PAPER))
+        self.combo(left, "Tipo di carta", "mediaType", MEDIA)
+        self.combo(left, "Cassetto", "source", SOURCES)
+        self.combo(left, "Fronte/retro", "duplex", list(DUPLEX))
+        self.combo(left, "Risoluzione", "resolution", ["600dpi", "1200dpi"])
+        self.combo(left, "Colore", "colourMode", list(COLOUR_NAMES))
+        self.combo(left, "Pagine per foglio", "pagesPerSheet",
+                   ["1", "2", "4", "6", "9", "16"])
+        self.combo(left, "Orientamento", "orientation",
+                   ["Portrait", "Landscape"])
+
+        self.slider(left, "Luminosità", "brightness")
+        self.slider(left, "Contrasto", "contrast")
+        self.check(left, "Inverti colori", "invert")
+
+        for key, label in TRAY_KEYS:
+            self.combo(left, "Tipo nel " + label.lower(), key, TYPES)
+        self.slider(left, "Densità nero", "densityBlack", 1, 5, "3")
+        self.slider(left, "Densità ciano", "densityCyan", 1, 5, "3")
+        self.slider(left, "Densità magenta", "densityMagenta", 1, 5, "3")
+        self.slider(left, "Densità giallo", "densityYellow", 1, 5, "3")
+
+        self.check(left, "Fascicola", "staple")
+        self.combo(left, "Raggruppa copie", "groupCopies", ["Yes", "No"])
+        self.combo(left, "Poster", "poster", ["Off", "2x2", "3x3", "4x4"])
+
+        copies = tk.Frame(left, bg="#101418")
+        copies.pack(anchor="w", fill="x", pady=4)
+        tk.Label(copies, text="Copie", width=20, anchor="w", bg="#101418",
+                 fg="#e6edf3").pack(side="left")
+        self.copies_var = tk.StringVar(value="1")
+        tk.Button(copies, text="−", width=2, command=lambda: self.step(-1),
+                  bg="#21262d", fg="#e6edf3", relief="flat").pack(side="left")
+        tk.Entry(copies, textvariable=self.copies_var, width=5,
+                 justify="center", bg="#161b22", fg="#e6edf3",
+                 relief="flat").pack(side="left", padx=2)
+        tk.Button(copies, text="+", width=2, command=lambda: self.step(1),
+                  bg="#21262d", fg="#e6edf3", relief="flat").pack(side="left")
+
+    def combo(self, parent, label, key, values):
+        row = tk.Frame(parent, bg="#101418")
+        row.pack(anchor="w", fill="x", pady=2)
+        tk.Label(row, text=label, width=20, anchor="w", bg="#101418",
+                 fg="#e6edf3").pack(side="left")
+        variable = tk.StringVar()
+        box = ttk.Combobox(row, textvariable=variable, values=values,
+                           width=16, state="readonly")
+        box.pack(side="left")
+        variable.trace_add("write", lambda *_: self.change(key, variable.get()))
+        self.vars[key] = (variable, values)
+
+    def slider(self, parent, label, key, low=1, high=5, default="3"):
+        row = tk.Frame(parent, bg="#101418")
+        row.pack(anchor="w", fill="x", pady=2)
+        tk.Label(row, text=label, width=20, anchor="w", bg="#101418",
+                 fg="#e6edf3").pack(side="left")
+        variable = tk.StringVar(value=default)
+        scale = tk.Scale(row, from_=low, to=high, orient="horizontal",
+                         variable=variable, showvalue=True, length=150,
+                         bg="#101418", fg="#e6edf3", highlightthickness=0,
+                         troughcolor="#2b2b2b", activebackground="#3584e4",
+                         command=lambda _value: self.change(key, variable.get()))
+        scale.pack(side="left")
+        self.vars[key] = (variable, [str(value) for value in range(low, high + 1)])
+
+    def check(self, parent, label, key):
+        row = tk.Frame(parent, bg="#101418")
+        row.pack(anchor="w", fill="x", pady=2)
+        variable = tk.BooleanVar()
+        box = tk.Checkbutton(row, text=label, variable=variable, anchor="w",
+                              bg="#101418", fg="#e6edf3",
+                              selectcolor="#21262d", activebackground="#101418",
+                              activeforeground="#e6edf3",
+                              command=lambda: self.change(key, variable.get()))
+        box.pack(side="left")
+        self.vars[key] = (variable, None)
+
+    # --- stato, anteprima e dati ------------------------------------
+
+    def change(self, key, value):
+        if key in ("brightness", "contrast", "densityBlack", "densityCyan",
+                   "densityMagenta", "densityYellow"):
+            self.state[key] = str(value)
+        else:
+            self.state[key] = value
+        self.sync()
+
+    def step(self, amount):
+        value = max(1, min(99, int(self.state["copies"]) + amount))
+        self.state["copies"] = value
+        self.copies_var.set(str(value))
+        self.sync()
+
+    def sync(self):
+        for key, (variable, values) in self.vars.items():
+            value = self.state[key]
+            if isinstance(variable, tk.BooleanVar):
+                variable.set(bool(value))
+            elif key == "duplex":
+                for label, name in DUPLEX.items():
+                    if name == value:
+                        variable.set(label)
+                        break
+            elif key == "colourMode":
+                for label, name in COLOUR_NAMES.items():
+                    if name == value:
+                        variable.set(label)
+                        break
+            else:
+                variable.set(str(value))
+        self.copies_var.set(str(self.state["copies"]))
+        self.draw()
+
+    def draw(self):
+        self.canvas.delete("all")
+        pages = int(self.state["pagesPerSheet"])
+        columns = 1 if pages < 4 else 2 if pages < 9 else 3 if pages < 16 else 4
+        rows = max(1, (pages + columns - 1) // columns)
+        width = 340
+        height = 440
+        sheet_width = 240 if self.state["orientation"] != "Landscape" else 320
+        sheet_height = 320 if self.state["orientation"] != "Landscape" else 240
+        left = (width - sheet_width) / 2
+        top = (height - sheet_height) / 2
+        self.canvas.create_rectangle(left, top, left + sheet_width,
+                                      top + sheet_height, fill="white",
+                                      outline="#8b98a6")
+        cell_width = (sheet_width - 16) / columns
+        cell_height = (sheet_height - 16) / rows
+        for index in range(pages):
+            row = index // columns
+            column = index % columns
+            self.draw_page(left + 8 + column * cell_width,
+                           top + 8 + row * cell_height,
+                           cell_width - 4, cell_height - 4)
+        mode = "scala di grigi" if self.state["colourMode"] == "Grayscale" else "colore"
+        pages_text = "1 pagina" if pages == 1 else "%d pagine per foglio" % pages
+        self.caption.configure(
+            text="%s · %s · %s · %s\nluminosità %s, contrasto %s%s" % (
+                self.state["pageSize"], pages_text,
+                "orizzontale" if self.state["orientation"] == "Landscape" else "verticale",
+                mode, self.state["brightness"], self.state["contrast"],
+                ", invertito" if self.state["invert"] else ""))
+        self.data.delete("1.0", "end")
+        self.data.insert("end", self.settings_text())
+
+    def draw_page(self, x, y, width, height):
+        if width < 30 or height < 30:
+            return
+        self.canvas.create_rectangle(x, y, x + width, y + height,
+                                      outline="#d0d5da")
+        scale = min(width / 140.0, height / 190.0)
+        colours = [(0.0, 0.63, 0.91), (0.90, 0.0, 0.49), (1.0, 0.91, 0.0),
+                   (0.0, 0.0, 0.0), (0.89, 0.02, 0.07), (0.0, 0.59, 0.25),
+                   (0.0, 0.29, 0.60)]
+        for index, (red, green, blue) in enumerate(colours):
+            self.canvas.create_rectangle(
+                x + (10 + index * 17) * scale, y + 8 * scale,
+                x + (25 + index * 17) * scale, y + 30 * scale,
+                fill=hex_colour(red, green, blue, self.state), outline="")
+        for step in range(8):
+            grey = 1 - step / 8.0
+            self.canvas.create_rectangle(
+                x + (10 + step * 15) * scale, y + 36 * scale,
+                x + (23 + step * 15) * scale, y + 45 * scale,
+                fill=hex_colour(grey, grey, grey, self.state), outline="")
+        self.canvas.create_rectangle(x + 10 * scale, y + 54 * scale,
+                                      x + 130 * scale, y + 112 * scale,
+                                      fill=hex_colour(0.78, 0.90, 0.97, self.state),
+                                      outline="")
+        self.canvas.create_oval(x + 34 * scale, y + 62 * scale,
+                                 x + 58 * scale, y + 86 * scale,
+                                 fill=hex_colour(1.0, 0.83, 0.28, self.state),
+                                 outline="")
+        self.canvas.create_polygon(
+            x + 10 * scale, y + 112 * scale,
+            x + 38 * scale, y + 80 * scale,
+            x + 60 * scale, y + 98 * scale,
+            x + 82 * scale, y + 70 * scale,
+            x + 130 * scale, y + 112 * scale,
+            fill=hex_colour(0.25, 0.60, 0.35, self.state), outline="")
+
+    def settings_text(self):
+        state = self.state
+        lines = [
+            '@PJL JOB NAME="SharpPrint"',
+            "@PJL SET PAPER=" + state["pageSize"],
+            "@PJL SET MEDIATYPE=" + state["mediaType"].upper(),
+            "@PJL SET RESOLUTION=" + ("1200" if state["resolution"] == "1200dpi" else "600"),
+        ]
+        if state["source"] != "Auto":
+            lines.append("@PJL SET MEDIASOURCE=" + state["source"].upper())
+        if state["duplex"] == "None":
+            lines.append("@PJL SET DUPLEX=OFF")
+        else:
+            lines.append("@PJL SET DUPLEX=ON")
+            lines.append("@PJL SET BINDING=" + (
+                "SHORTEDGE" if state["duplex"] == "DuplexTumble" else "LONGEDGE"))
+        if state["staple"]:
+            lines.append("@PJL SET STAPLE=ON")
+        density = {"1": "80", "2": "90", "3": "100", "4": "110", "5": "120"}
+        for key, name in (("densityBlack", "DENSITYBLACK"),
+                          ("densityCyan", "DENSITYCYAN"),
+                          ("densityMagenta", "DENSITYMAGENTA"),
+                          ("densityYellow", "DENSITYYELLOW")):
+            lines.append("@PJL SET %s=%s" % (name, density[state[key]]))
+        if int(state["copies"]) > 1 and state["groupCopies"] == "Yes":
+            lines.append("@PJL SET COPIES=%d" % int(state["copies"]))
+        lines.append("@PJL ENTER LANGUAGE=PCLXL")
+        return "\n".join(lines)
+
+    # --- stampa, stato e profili ------------------------------------
+
+    def lp_options(self):
+        state = self.state
+        options = [
+            "PageSize=" + state["pageSize"],
+            "MediaType=" + state["mediaType"],
+            "MediaSource=" + state["source"],
+            "TraySelection=" + ("Auto" if state["source"] == "Auto" else "Manual"),
+            "Duplex=" + state["duplex"],
+            "Resolution=" + state["resolution"],
+            "ColorMode=" + state["colourMode"],
+            "Brightness=" + state["brightness"],
+            "Contrast=" + state["contrast"],
+            "Invert=" + str(bool(state["invert"])),
+            "TonerSave=" + ("On" if state["tonerSave"] else "Off"),
+            "DensityBlack=" + state["densityBlack"],
+            "DensityCyan=" + state["densityCyan"],
+            "DensityMagenta=" + state["densityMagenta"],
+            "DensityYellow=" + state["densityYellow"],
+            "Staple=" + str(bool(state["staple"])),
+            "GroupCopies=" + state["groupCopies"],
+            "Poster=" + state["poster"],
+            "PagesPerSheet=" + state["pagesPerSheet"],
+            "Orientation=" + state["orientation"],
+        ]
+        for tray, key in TRAY_OPTION.items():
+            options.append("%s=%s" % (key, state[key.lower()]))
+        return options
+
+    def print_file(self):
+        path = filedialog.askopenfilename(
+            title="Scegli il file da stampare",
+            filetypes=[("Documenti", "*.pdf *.ps *.pcl *.prn *.txt"),
+                       ("Tutti i file", "*")])
+        if not path:
+            return
+        command = ["lp", "-d", self.queue.get().strip() or "Sharp-MX-3060N"]
+        for option in self.lp_options():
+            command += ["-o", option]
+        command.append(path)
+        if not os.path.exists("/usr/bin/lp") and not os.path.exists("/usr/local/bin/lp"):
+            messagebox.showerror(
+                "lp non trovato",
+                "Installa CUPS (cups-client) e crea la coda con\n"
+                "sh scripts/install-linux.sh --host <stampante>.")
+            return
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode == 0:
+            messagebox.showinfo("Inviato", "Lavoro mandato a CUPS: " +
+                                " ".join(command[:4]) + " …")
+        else:
+            messagebox.showerror("Errore", result.stderr.strip() or "lp failed")
+
+    def show_status(self):
+        self.status.set("Chiedo lo stato…")
+        self.root.update_idletasks()
+        self.status.set(status_text(self.host.get().strip()))
+
+    def refresh_presets(self):
+        names = preset_names()
+        self.preset_box["values"] = names
+        if names and not self.preset.get():
+            self.preset.set(names[0])
+
+    def save(self):
+        name = self.preset_name.get().strip()
+        if not name:
+            messagebox.showinfo("Nome mancante", "Scrivi il nome del profilo.")
+            return
+        os.makedirs(PRESET_DIR, exist_ok=True)
+        with open(preset_path(name), "w", encoding="ascii") as handle:
+            json.dump(dict(self.state), handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        self.refresh_presets()
+        self.preset.set(name)
+
+    def recall(self):
+        name = self.preset.get()
+        if not name:
+            return
+        try:
+            with open(preset_path(name), encoding="ascii") as handle:
+                values = json.load(handle)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Profilo", str(error))
+            return
+        for key, value in values.items():
+            self.state[key] = value
+        self.sync()
+
+    def delete(self):
+        name = self.preset.get()
+        if not name:
+            return
+        try:
+            os.remove(preset_path(name))
+        except OSError as error:
+            messagebox.showerror("Profilo", str(error))
+            return
+        self.preset.set("")
+        self.refresh_presets()
+
+
+def main():
+    root = tk.Tk()
+    Window(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
