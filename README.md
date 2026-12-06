@@ -42,6 +42,18 @@ Linux and Print preferences on Windows — with the same settings, the paper typ
 of each tray, and saved presets, all wired to the PJL line and Ghostscript
 argument the filter uses. Open it with **Run**; it is a page, not the driver.
 
+<p align="center">
+  <img src="docs/screenshot-linux.svg" width="300" alt="Linux: print dialog with paper, tray, colour and finishing options">
+  <img src="docs/screenshot-windows.svg" width="300" alt="Windows: Print preferences with the Layout and Colour tabs">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-console.svg" width="360" alt="Saved presets and the PJL header the filter sends">
+</p>
+
+The pictures are the same dialogs drawn as SVG from `index.html`, which renders
+them in a browser; a capture needs the page open in **Run**.
+
 ## How it works
 
 The MX-3060N is a colour machine and speaks PCL6 (PCL-XL) with PCL5

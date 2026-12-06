@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="470" viewBox="0 0 400 470" font-family="-apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif" font-size="10">
+  <rect width="400" height="470" fill="#0d1117"/>
+
+  <rect x="16" y="16" width="368" height="140" rx="10" fill="#161b22" stroke="#262d38"/>
+  <text x="30" y="40" font-size="10" letter-spacing="0.4" fill="#8b949e">PROFILI PREIMPOSTATI</text>
+  <rect x="30" y="52" width="196" height="28" rx="8" fill="#0f141a" stroke="#262d38"/>
+  <text x="40" y="70" font-size="10" fill="#8b949e">nome del profilo</text>
+  <rect x="234" y="52" width="76" height="28" rx="8" fill="#2f81f7"/>
+  <text x="272" y="70" font-size="10" font-weight="600" fill="#ffffff" text-anchor="middle">Salva</text>
+  <rect x="30" y="90" width="196" height="28" rx="8" fill="#0f141a" stroke="#262d38"/>
+  <text x="40" y="108" font-size="10" fill="#e6edf3">foto</text>
+  <rect x="234" y="90" width="76" height="28" rx="8" fill="#21262d" stroke="#262d38"/>
+  <text x="272" y="108" font-size="10" font-weight="600" fill="#e6edf3" text-anchor="middle">Richiama</text>
+  <text x="30" y="142" font-size="9" fill="#6e7681" font-family="ui-monospace, Menlo, Consolas, monospace">python3 tools/sharpctl preset save foto --option PageSize=A4</text>
+
+  <rect x="16" y="172" width="368" height="282" rx="10" fill="#161b22" stroke="#262d38"/>
+  <text x="30" y="196" font-size="10" letter-spacing="0.4" fill="#8b949e">QUELLO CHE ARRIVA ALLA STAMPANTE</text>
+  <text x="30" y="218" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#7ee787">gs -sDEVICE=pxlcolor -r600 \</text>
+  <text x="38" y="232" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#7ee787">   -dFIXEDMEDIA -dPDFFitPage \</text>
+  <text x="38" y="246" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#7ee787">   -c '{ 0.5 sub 1.00 mul … } settransfer' \</text>
+  <text x="38" y="260" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#7ee787">   -sOutputFile=out.pcl documento.pdf</text>
+  <text x="30" y="282" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL JOB NAME="documento.pdf"</text>
+  <text x="30" y="296" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET PAPER=A4</text>
+  <text x="30" y="310" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET MEDIATYPE=RECYCLED</text>
+  <text x="30" y="324" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET MEDIASOURCE=TRAY2</text>
+  <text x="30" y="338" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET DUPLEX=ON</text>
+  <text x="30" y="352" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET BINDING=LONGEDGE</text>
+  <text x="30" y="366" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL SET DENSITYBLACK=100</text>
+  <text x="30" y="380" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" fill="#c9d1d9">@PJL ENTER LANGUAGE=PCLXL</text>
+  <text x="30" y="402" font-size="9" fill="#6e7681">Le due finestre e i profili condividono lo stato:</text>
+  <text x="30" y="416" font-size="9" fill="#6e7681">richiamare un profilo cambia entrambe.</text>
+  <text x="30" y="438" font-size="9" fill="#6e7681">Stato e toner: sharpctl supplies --host 192.168.1.50</text>
+</svg>

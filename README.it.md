@@ -43,6 +43,18 @@ quella delle preferenze di Windows — con le stesse impostazioni, il tipo di ca
 di ogni cassetto e i profili salvati, collegati alla riga PJL e all'argomento di
 Ghostscript che il filtro usa. Si apre con **Run**; è una pagina, non il driver.
 
+<p align="center">
+  <img src="docs/screenshot-linux.svg" width="300" alt="Linux: finestra di stampa con formato, cassetto, colore e finitura">
+  <img src="docs/screenshot-windows.svg" width="300" alt="Windows: preferenze stampa con le schede Layout e Colore">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-console.svg" width="360" alt="Profili preimpostati e l'intestazione PJL che il filtro invia">
+</p>
+
+Le immagini sono le stesse finestre disegnate in SVG da `index.html`, che le rende
+in un browser; per uno screenshot serve la pagina aperta con **Run**.
+
 ## Come funziona
 
 La MX-3060N è a colori e parla PCL6 (PCL-XL) con compatibilità PCL5 e PJL. Il
