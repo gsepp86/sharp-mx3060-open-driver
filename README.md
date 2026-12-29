@@ -2,6 +2,8 @@
 
 English · [Italiano](README.it.md)
 
+🌐 **Language:** this documentation is in English; the Windows app window currently has Italian labels.
+
 An open-source printing driver for the **Sharp MX-3060N** colour MFP: a
 hand-written PPD with the machine's real options, a small CUPS filter, and a CLI
 for status, toner and machine defaults — without Sharp's driver package.
@@ -23,6 +25,11 @@ for status, toner and machine defaults — without Sharp's driver package.
 The printing path is complete. Scanning, fax, Sharpdesk and the counter/login
 part of Sharp's utilities are **not** covered: no open-source project implements
 them for this family, and they would need per-model reverse engineering.
+
+
+If you would like to support my work, press the button below to donate an amount of your choice. Thank you if you do! 😉
+
+<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
 
 ## Download
 
@@ -315,6 +322,3 @@ printer documentation; the trademark names belong to their owners.
 MIT, see [LICENSE](LICENSE). Ghostscript is used as a separate program under its
 own license (GPL/AGPL depending on the build).
 
-Se vuoi sostenere il mio lavoro, premi il pulsante qui sotto per donare una somma a tua scelta. Ti ringrazio se lo farai! 😉
-
-<a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
