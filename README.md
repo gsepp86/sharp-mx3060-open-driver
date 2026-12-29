@@ -315,6 +315,6 @@ printer documentation; the trademark names belong to their owners.
 MIT, see [LICENSE](LICENSE). Ghostscript is used as a separate program under its
 own license (GPL/AGPL depending on the build).
 
-Donazioni facoltative:
+Se vuoi sostenere il mio lavoro, premi il pulsante qui sotto per donare una somma a tua scelta. Ti ringrazio se sostieni i miei progetti!
 
 <a href="https://paypal.me/PeppeCP"><img src="https://img.shields.io/badge/Donate-PayPal-blue.svg?logo=paypal&style=for-the-badge" alt="Donate via PayPal" width="220"></a>
